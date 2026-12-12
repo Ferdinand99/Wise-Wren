@@ -30,7 +30,7 @@ report results during maintenance; update to 0.9.0 or later".
 
 1. In Vigilant Vole: Settings → API tokens → create a token with access **write**, for a user whose role is
    **editor** or **admin** (a read token, or a viewer's, can't change maintenance windows).
-2. In Wren: Settings → Vigilant Vole (admins): VV's address (for example `http://10.0.3.26:3001`) and the token.
+2. In Wren: Settings → Vigilant Vole (admins): VV's address (for example `http://192.168.1.20:3001`) and the token.
    The token is sealed with the instance key and never shown again; leave the field empty to keep it.
 3. **Test connection** checks the token, VV's version and its monitors.
 

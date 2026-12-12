@@ -1444,7 +1444,7 @@ mod tests {
         );
     }
 
-    /// Tower's first night: a backup container and the agent mount all of
+    /// Homelab's first night: a backup container and the agent mount all of
     /// appdata. A container above the data doesn't block its snapshot; one
     /// at the same folder or inside it does.
     #[test]
@@ -1523,12 +1523,12 @@ mod tests {
             "1 0 0:1 / / rw - overlay overlay rw,lowerdir=/var/lib/docker/overlay2/{layer}/diff\n\
              2 1 0:2 /var/lib/docker/containers/{id}/hostname /etc/hostname rw - xfs /dev/md1p1 rw\n"
         );
-        assert_eq!(own_container_id("0::/\n", &mountinfo, "Tower"), id);
+        assert_eq!(own_container_id("0::/\n", &mountinfo, "Homelab"), id);
         assert_eq!(
             own_container_id("0::/\n", "", "65cd0cbed6c2\n"),
             "65cd0cbed6c2"
         );
-        assert_eq!(own_container_id("0::/\n", "", "Tower"), "");
+        assert_eq!(own_container_id("0::/\n", "", "Homelab"), "");
     }
 
     #[cfg(unix)]

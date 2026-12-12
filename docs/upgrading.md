@@ -44,7 +44,7 @@ allow = ["*"]        # or a list of the names you want updated
 Also check these, or the agent won't start or will refuse runs:
 
 - `server` must be `https://`, unless the host is on your own network (private or loopback address, a single-label
-  name like `tower`, a name ending in `.local`, `.lan`, `.home.arpa`, `.internal` or `.ts.net`, or a Tailscale address). `wren-agent --check` says
+  name like `homelab`, a name ending in `.local`, `.lan`, `.home.arpa`, `.internal` or `.ts.net`, or a Tailscale address). `wren-agent --check` says
   which.
 - The agent needs `/config` writable: it keeps `runs.json` there (its record of what it ran). Updates made before
   the upgrade have no record, so Wren can't roll them back.

@@ -288,7 +288,7 @@ mod tests {
                 let body = if req.starts_with("GET /version ") {
                     r#"{"Version":"29.8.2","ApiVersion":"1.52"}"#
                 } else if req.starts_with("GET /info ") {
-                    r#"{"Name":"LANBox","OperatingSystem":"Unraid OS 7.4 x86_64"}"#
+                    r#"{"Name":"build-01","OperatingSystem":"Unraid OS 7.4 x86_64"}"#
                 } else {
                     panic!("unexpected request {req}");
                 };
@@ -301,7 +301,7 @@ mod tests {
         assert_eq!(
             f,
             Facts {
-                hostname: "LANBox".into(),
+                hostname: "build-01".into(),
                 os: "Unraid OS 7.4 x86_64".into(),
                 version: "29.8.2".into(),
                 error: String::new(),

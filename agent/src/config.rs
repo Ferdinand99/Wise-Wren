@@ -939,7 +939,7 @@ mod tests {
 
     fn base() -> String {
         format!(
-            "server = \"http://10.0.3.26:3003/\"\ntoken = \"{TOKEN}\"\nroots = [\"/mnt/user/appdata\", \"/mnt/cache/appdata\"]\n"
+            "server = \"http://192.168.1.20:3003/\"\ntoken = \"{TOKEN}\"\nroots = [\"/mnt/user/appdata\", \"/mnt/cache/appdata\"]\n"
         )
     }
 
@@ -1046,7 +1046,7 @@ command = "sh install.sh --rollback --allow-root --non-interactive --dir \"$PWD\
 "#
         );
         let c = Config::from_parts(Some(&text), no_env).unwrap();
-        assert_eq!(c.server, "http://10.0.3.26:3003");
+        assert_eq!(c.server, "http://192.168.1.20:3003");
         assert_eq!(c.docker_socket, DEFAULT_SOCKET);
         let s = &c.script_stacks[0];
         assert_eq!(s.name, "fluxer");
@@ -1164,7 +1164,7 @@ command = "sh install.sh --rollback --allow-root --non-interactive --dir \"$PWD\
         for bad in [
             "https://user:pass@wren.example.com",
             "https://user@wren.example.com",
-            "http://:pass@10.0.3.26:3003",
+            "http://:pass@192.168.1.20:3003",
         ] {
             let err = check_server(bad).unwrap_err();
             assert!(err.starts_with("server: leave out user:password@"), "{err}");
@@ -1196,15 +1196,15 @@ command = "sh install.sh --rollback --allow-root --non-interactive --dir \"$PWD\
             "https://8.8.8.8",
             "http://localhost:3003",
             "http://127.0.0.1:3003",
-            "http://10.0.3.26:3003",
+            "http://192.168.1.20:3003",
             "http://172.16.5.4",
             "http://192.168.1.10",
             "http://169.254.1.1",
             "http://[::1]:3003",
             "http://[fd00::5]:3003",
             "http://[fe80::1]:3003",
-            "http://tower:3003",
-            "http://tower.local:3003",
+            "http://homelab:3003",
+            "http://homelab.local:3003",
             "http://Wren.LAN",
             "http://wren.home.arpa/",
             "http://wren.lan.",
@@ -1213,7 +1213,7 @@ command = "sh install.sh --rollback --allow-root --non-interactive --dir \"$PWD\
             "http://100.64.0.1:3003",
             "http://100.101.102.103",
             "http://100.127.255.254",
-            "http://tower.tail1234.ts.net:3003",
+            "http://homelab.tail1234.ts.net:3003",
             "http://Wren.TS.NET",
         ] {
             assert!(!plain_http_beyond_lan(fine), "{fine}");
@@ -1234,8 +1234,8 @@ command = "sh install.sh --rollback --allow-root --non-interactive --dir \"$PWD\
         }
         for ok in [
             "https://wren.example.com",
-            "http://10.0.3.26:3003",
-            "http://tower:3003",
+            "http://192.168.1.20:3003",
+            "http://homelab:3003",
             "http://wren.internal",
         ] {
             assert!(check_server(ok).is_ok(), "{ok}");

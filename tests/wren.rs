@@ -20,7 +20,7 @@ use vole_kit::notify::alert::Alert;
 fn beat() -> Value {
     json!({
         "agent_version": "0.1.0",
-        "hostname": "LANBox",
+        "hostname": "build-01",
         "os": "Unraid OS 7.4 x86_64",
         "docker_version": "29.8.2",
         "docker_error": "",
@@ -171,7 +171,7 @@ async fn healthz_and_static() {
 async fn admin_adds_a_server_and_sees_the_token_once() {
     let app = App::new().await;
     let mut web = Web::new(&app, "admin", "admin").await;
-    let res = web.post("/servers", &[("name", "LANBox")]).await;
+    let res = web.post("/servers", &[("name", "build-01")]).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     let at = res.body.find("wwa_").expect("the token is shown");
     let token: String = res.body[at..]
@@ -202,7 +202,7 @@ async fn admin_adds_a_server_and_sees_the_token_once() {
         .await
         .unwrap();
     let (id, name) = found.unwrap();
-    assert_eq!(name, "LANBox");
+    assert_eq!(name, "build-01");
     let again = web.get(&format!("/servers/{id}")).await;
     assert_eq!(again.status, StatusCode::OK);
     assert!(!again.body.contains(&token));
@@ -224,7 +224,7 @@ async fn admin_adds_a_server_and_sees_the_token_once() {
 #[tokio::test]
 async fn viewers_and_editors_cannot_manage_servers() {
     let app = App::new().await;
-    let (id, _) = app.add_server("Tower").await;
+    let (id, _) = app.add_server("Homelab").await;
     for role in ["viewer", "editor"] {
         let name = if role == "viewer" { "vic" } else { "eddie" };
         let mut web = Web::new(&app, name, role).await;
@@ -250,9 +250,9 @@ async fn viewers_and_editors_cannot_manage_servers() {
 #[tokio::test]
 async fn duplicate_and_empty_names() {
     let app = App::new().await;
-    app.add_server("Tower").await;
+    app.add_server("Homelab").await;
     let mut web = Web::new(&app, "admin", "admin").await;
-    let res = web.post("/servers", &[("name", "tower")]).await;
+    let res = web.post("/servers", &[("name", "homelab")]).await;
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(
         res.body
@@ -267,7 +267,7 @@ async fn duplicate_and_empty_names() {
 #[tokio::test]
 async fn revoke_and_delete() {
     let app = App::new().await;
-    let (id, token) = app.add_server("Tower").await;
+    let (id, token) = app.add_server("Homelab").await;
     let mut web = Web::new(&app, "admin", "admin").await;
     let res = web
         .post_with(&format!("/servers/{id}/revoke"), &[], true)
@@ -288,12 +288,12 @@ async fn revoke_and_delete() {
 #[tokio::test]
 async fn heartbeat_marks_online_and_records_facts() {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let res = app.heartbeat(Some(&token), &beat()).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     assert_eq!(
         res.json(),
-        json!({"server": {"id": id, "name": "LANBox"}, "interval_seconds": 30, "scan": false})
+        json!({"server": {"id": id, "name": "build-01"}, "interval_seconds": 30, "scan": false})
     );
     // Machine headers on the agent endpoint.
     assert_eq!(
@@ -304,7 +304,7 @@ async fn heartbeat_marks_online_and_records_facts() {
     let page = web.get(&format!("/servers/{id}")).await;
     for fact in [
         "Online",
-        "LANBox",
+        "build-01",
         "Unraid OS 7.4 x86_64",
         "29.8.2",
         "0.1.0",
@@ -326,7 +326,7 @@ async fn heartbeat_marks_online_and_records_facts() {
 #[tokio::test]
 async fn bad_tokens_are_refused() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     let admin = common::add_user(&app, "admin", "admin").await;
     let api = api_token(&app, admin, TokenScope::Write).await;
     let unknown = wise_wren::db::new_agent_token().token;
@@ -360,7 +360,7 @@ async fn bad_tokens_are_refused() {
 #[tokio::test]
 async fn heartbeats_are_rate_limited() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     for _ in 0..20 {
         assert_eq!(
             app.heartbeat(Some(&token), &beat()).await.status,
@@ -371,7 +371,7 @@ async fn heartbeats_are_rate_limited() {
     assert_eq!(res.status, StatusCode::TOO_MANY_REQUESTS);
     assert!(!res.header("retry-after").is_empty());
     // Another server has its own budget.
-    let (_, other) = app.add_server("LANBox").await;
+    let (_, other) = app.add_server("build-01").await;
     assert_eq!(
         app.heartbeat(Some(&other), &beat()).await.status,
         StatusCode::OK
@@ -381,7 +381,7 @@ async fn heartbeats_are_rate_limited() {
 #[tokio::test]
 async fn stale_heartbeat_is_offline() {
     let app = App::new().await;
-    let (id, token) = app.add_server("Tower").await;
+    let (id, token) = app.add_server("Homelab").await;
     app.heartbeat(Some(&token), &beat()).await;
     let mut last = None;
     assert_eq!(
@@ -412,7 +412,7 @@ async fn stale_heartbeat_is_offline() {
 #[tokio::test]
 async fn live_view_pushes_on_heartbeat() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     let web = Web::new(&app, "vic", "viewer").await;
     for (path, event) in [
         ("/servers/live", "servers-updated"),
@@ -800,14 +800,14 @@ async fn editors_cannot_manage_channels() {
 #[tokio::test]
 async fn api_lists_servers_with_a_token() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     app.heartbeat(Some(&token), &beat()).await;
     let admin = common::add_user(&app, "admin", "admin").await;
     let api = api_token(&app, admin, TokenScope::Read).await;
     let res = bearer(&app, "GET", "/api/v1/servers", &api).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     let s = &res.json()["servers"][0];
-    assert_eq!(s["name"], "Tower");
+    assert_eq!(s["name"], "Homelab");
     assert_eq!(s["status"], "online");
     assert_eq!(s["docker_version"], "29.8.2");
     assert_eq!(s["unraid"], true);

@@ -178,11 +178,11 @@ fn container(name: &str, image: &str) -> Value {
         "repo_digests": [format!("{repo}@{OLD}")], "state": "running", "labels": {}})
 }
 
-/// LANBox with two test containers and Wren's own agent, each with a new
+/// build-01 with two test containers and Wren's own agent, each with a new
 /// digest.
 async fn setup() -> (App, i64, String) {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let inv = json!({"containers": [
         container("ww-test-a", "localhost:5056/ww-test/app:a"),
         container("ww-test-b", "localhost:5056/ww-test/app:b"),
