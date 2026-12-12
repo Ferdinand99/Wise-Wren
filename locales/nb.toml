@@ -626,3 +626,7 @@ change_snapshot_off = "Øyeblikksbilder er ikke lenger påkrevd"
 change_min_interval = "Korteste tid mellom oppdateringer: {value}"
 change_rollback_images = "Tilbakerullingsbilder som beholdes: {value}"
 change_snapshots = "Øyeblikksbilder som beholdes: {value}"
+
+[shell]
+connections = "Tilkoblinger"
+manage = "Administrer"

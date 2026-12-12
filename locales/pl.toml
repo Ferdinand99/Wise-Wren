@@ -632,3 +632,7 @@ change_snapshot_off = "Migawki nie są już wymagane"
 change_min_interval = "Najkrótszy czas między aktualizacjami: {value}"
 change_rollback_images = "Zachowywane obrazy do wycofania: {value}"
 change_snapshots = "Zachowywane migawki: {value}"
+
+[shell]
+connections = "Połączenia"
+manage = "Zarządzanie"

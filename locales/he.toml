@@ -629,3 +629,7 @@ change_snapshot_off = "תמונות מצב כבר לא נדרשות"
 change_min_interval = "הזמן הקצר ביותר בין עדכונים: {value}"
 change_rollback_images = "תמונות שחזור שנשמרות: {value}"
 change_snapshots = "תמונות מצב שנשמרות: {value}"
+
+[shell]
+connections = "חיבורים"
+manage = "ניהול"

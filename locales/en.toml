@@ -626,3 +626,7 @@ change_snapshot_off = "Snapshots are no longer required"
 change_min_interval = "Shortest time between updates: {value}"
 change_rollback_images = "Rollback images kept: {value}"
 change_snapshots = "Snapshots kept: {value}"
+
+[shell]
+connections = "Connections"
+manage = "Manage"

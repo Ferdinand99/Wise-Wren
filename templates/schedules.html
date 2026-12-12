@@ -1,12 +1,9 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-
-{% block head %}
-  <link rel="stylesheet" href="/static/wren.css">
-{% endblock %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call m::page_header(tr("schedules.title"), tr1("schedules.sub", "tz", tz)) %}{% endcall %}
+{% call ww::head("calendar", tr("schedules.title"), tr1("schedules.sub", "tz", tz)) %}{% endcall %}
 
 <div class="stack">
   <section class="card card-flush" aria-labelledby="upcoming-title">

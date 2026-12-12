@@ -626,3 +626,7 @@ change_snapshot_off = "Snapshots zijn niet meer verplicht"
 change_min_interval = "Kortste tijd tussen updates: {value}"
 change_rollback_images = "Rollback-images bewaard: {value}"
 change_snapshots = "Snapshots bewaard: {value}"
+
+[shell]
+connections = "Verbindingen"
+manage = "Beheren"

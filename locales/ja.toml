@@ -623,3 +623,7 @@ change_snapshot_off = "スナップショットが必須ではなくなりまし
 change_min_interval = "アップデートの最短間隔：{value}"
 change_rollback_images = "保持するロールバック用イメージ数：{value}"
 change_snapshots = "保持するスナップショット数：{value}"
+
+[shell]
+connections = "接続"
+manage = "管理"

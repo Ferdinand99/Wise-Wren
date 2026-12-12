@@ -626,3 +626,7 @@ change_snapshot_off = "Snapshots er ikke længere påkrævet"
 change_min_interval = "Korteste tid mellem opdateringer: {value}"
 change_rollback_images = "Rollback-billeder gemt: {value}"
 change_snapshots = "Snapshots gemt: {value}"
+
+[shell]
+connections = "Forbindelser"
+manage = "Administrer"

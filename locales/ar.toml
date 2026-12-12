@@ -638,3 +638,7 @@ change_snapshot_off = "لم تعد اللقطات مطلوبة"
 change_min_interval = "أقصر مدة بين التحديثات: {value}"
 change_rollback_images = "عدد صور التراجع المحفوظة: {value}"
 change_snapshots = "عدد اللقطات المحفوظة: {value}"
+
+[shell]
+connections = "الاتصالات"
+manage = "الإدارة"

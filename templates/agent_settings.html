@@ -1,12 +1,9 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-
-{% block head %}
-  <link rel="stylesheet" href="/static/wren.css">
-{% endblock %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call m::page_header(tr("settings.title"), tr1("settings.sub", "server", server_name), back_href.as_str(), server_name.as_str()) %}{% endcall %}
+{% call ww::head("sliders", tr("settings.title"), tr1("settings.sub", "server", server_name), back_href.as_str(), server_name.as_str()) %}{% endcall %}
 
 <div class="stack">
   <section class="card stack-sm" aria-labelledby="status-title">

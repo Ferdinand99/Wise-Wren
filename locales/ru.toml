@@ -632,3 +632,7 @@ change_snapshot_off = "Снимки больше не обязательны"
 change_min_interval = "Наименьший промежуток между обновлениями: {value}"
 change_rollback_images = "Образов для отката хранится: {value}"
 change_snapshots = "Снимков хранится: {value}"
+
+[shell]
+connections = "Подключения"
+manage = "Управление"

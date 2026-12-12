@@ -1,8 +1,9 @@
 {% extends "kit/settings_layout.html" %}
 {% import "kit/macros.html" as m %}
+{% import "partials/ww.html" as ww %}
 
 {% block settings_content %}
-{% call m::page_header(tr("vv.title"), tr("vv.sub")) %}{% endcall %}
+{% call ww::head("pulse", tr("vv.title"), tr("vv.sub")) %}{% endcall %}
 
 <form class="form form-narrow" method="post" action="/settings/vigilant-vole">
   <div class="card">

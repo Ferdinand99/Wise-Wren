@@ -626,3 +626,7 @@ change_snapshot_off = "Ögonblicksbilder krävs inte längre"
 change_min_interval = "Kortaste tid mellan uppdateringar: {value}"
 change_rollback_images = "Återställningsavbilder som sparas: {value}"
 change_snapshots = "Ögonblicksbilder som sparas: {value}"
+
+[shell]
+connections = "Anslutningar"
+manage = "Hantera"

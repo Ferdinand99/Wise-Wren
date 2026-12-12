@@ -4,10 +4,10 @@
 //! (docs/design.md §3).
 
 use rust_embed::Embed;
-use vole_kit::config::KitConfig;
+use vole_kit::config::{KitConfig, KitFeatures};
 use vole_kit::http::assets::StaticFile;
 use vole_kit::notify::webhook::Wording;
-use vole_kit::page::{NavItem, SettingsTab, Ui};
+use vole_kit::page::{NavItem, SettingsTab, Shell, Sidebar, SidebarItem, SidebarSection, Ui};
 use vole_kit::settings::GeneralSettings;
 
 /// The product's version (`CARGO_PKG_VERSION`), reported by the OpenAPI
@@ -98,43 +98,9 @@ pub static KIT: KitConfig = KitConfig {
         favicon: "/static/favicon.svg",
         apple_touch_icon: "/static/apple-touch-icon.png",
         manifest: "/static/site.webmanifest",
-        nav: &[
-            NavItem {
-                id: "overview",
-                href: "/",
-                label: "overview.title",
-                short_label: "overview.title",
-                icon: "dashboard",
-            },
-            NavItem {
-                id: "updates",
-                href: "/updates",
-                label: "updates.title",
-                short_label: "updates.title",
-                icon: "download",
-            },
-            NavItem {
-                id: "schedules",
-                href: "/schedules",
-                label: "schedules.title",
-                short_label: "schedules.title",
-                icon: "calendar",
-            },
-            NavItem {
-                id: "servers",
-                href: "/servers",
-                label: "servers.title",
-                short_label: "servers.title",
-                icon: "server",
-            },
-            NavItem {
-                id: "settings",
-                href: "/settings",
-                label: "nav.settings",
-                short_label: "nav.settings",
-                icon: "gear",
-            },
-        ],
+        // The top bar's list (the kit's default frame); Wren uses the side menu
+        // ([`SIDEBAR`]), which lists the same pages in sections.
+        nav: &[OVERVIEW, UPDATES, SCHEDULES, SERVERS, SETTINGS],
         settings_tabs: &[
             SettingsTab::GENERAL,
             SettingsTab::USERS,
@@ -159,7 +125,98 @@ pub static KIT: KitConfig = KitConfig {
     general: Some(&GeneralSettings::CORE_ONLY),
     // The signed-in footer links the running version to its release notes.
     releases_url: Some("https://github.com/Ferdinand99/Wise-Wren/releases/tag/v{version}"),
-    features: &vole_kit::config::KitFeatures::DEFAULT,
+    features: &KitFeatures {
+        shell: Shell::Sidebar(&SIDEBAR),
+        ..KitFeatures::DEFAULT
+    },
+};
+
+/// The servers and what is going on with them (`/`).
+pub const OVERVIEW: NavItem = NavItem {
+    id: "overview",
+    href: "/",
+    label: "overview.title",
+    short_label: "overview.title",
+    icon: "dashboard",
+};
+/// The versions waiting for an approval (`/updates`).
+pub const UPDATES: NavItem = NavItem {
+    id: "updates",
+    href: "/updates",
+    label: "updates.title",
+    short_label: "updates.title",
+    icon: "download",
+};
+/// Scheduled runs and the auto windows (`/schedules`).
+pub const SCHEDULES: NavItem = NavItem {
+    id: "schedules",
+    href: "/schedules",
+    label: "schedules.title",
+    short_label: "schedules.title",
+    icon: "calendar",
+};
+/// The servers and their agents (`/servers`).
+pub const SERVERS: NavItem = NavItem {
+    id: "servers",
+    href: "/servers",
+    label: "servers.title",
+    short_label: "servers.title",
+    icon: "server",
+};
+/// The settings (`/settings`), in the top bar only: the side menu lists the
+/// settings pages themselves.
+pub const SETTINGS: NavItem = NavItem {
+    id: "settings",
+    href: "/settings",
+    label: "nav.settings",
+    short_label: "nav.settings",
+    icon: "gear",
+};
+
+/// The side menu, in the layout of the Hedgerow web vault: Wren's pages, the
+/// person's own settings, and for administrators what connects Wren to the
+/// outside world and who may use it.
+///
+/// An entry for administrators must be a settings tab with
+/// [`TabAccess::Admins`](vole_kit::page::TabAccess::Admins): the kit shows a
+/// plain navigation entry to everybody and hides a tab from a user who may not
+/// see it. The menu hides; each page still checks the role itself.
+pub static SIDEBAR: Sidebar = Sidebar {
+    switcher: None,
+    sections: &[
+        SidebarSection {
+            heading: None,
+            items: &[
+                SidebarItem::Nav(&OVERVIEW),
+                SidebarItem::Nav(&UPDATES),
+                SidebarItem::Nav(&SCHEDULES),
+                SidebarItem::Nav(&SERVERS),
+            ],
+        },
+        SidebarSection {
+            heading: Some("nav.settings"),
+            items: &[
+                SidebarItem::Tab(&SettingsTab::SECURITY),
+                SidebarItem::Tab(&SettingsTab::TOKENS),
+            ],
+        },
+        SidebarSection {
+            heading: Some("shell.connections"),
+            items: &[
+                SidebarItem::Tab(&crate::channels::TAB),
+                SidebarItem::Tab(&crate::registries::TAB),
+                SidebarItem::Tab(&crate::vv_pages::TAB),
+            ],
+        },
+        SidebarSection {
+            heading: Some("shell.manage"),
+            items: &[
+                SidebarItem::Tab(&SettingsTab::USERS),
+                SidebarItem::Tab(&SettingsTab::GENERAL),
+            ],
+        },
+    ],
+    home: "/",
 };
 
 /// Every exempt path is a prefix above.

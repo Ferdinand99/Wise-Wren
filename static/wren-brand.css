@@ -1,0 +1,26 @@
+/* Wise Wren's brand colour on every page, the kit's included: added after
+   vole-kit's style.css and shell.css (see src/shell.rs). The wren's rose
+   (#ff6482) is 2.6:1 on white, too light for links and text, so the light
+   theme uses a deeper tone and the dark theme the rose itself; both pass
+   4.5:1 on the page and on the tinted fill of the current menu entry. */
+:root {
+  --brand: light-dark(#c01545, #ff6482);
+  --brand-fill: light-dark(rgba(255, 100, 130, 0.14), rgba(255, 100, 130, 0.16));
+  --brand-ring: light-dark(rgba(224, 40, 80, 0.26), rgba(255, 100, 130, 0.34));
+  --brand-text: light-dark(#b3123a, #ff8aa0);
+}
+
+/* The kit's ticked box and chosen radio carry a white mark: right on the
+   deep rose of the light theme, too faint on the light rose of the dark one,
+   where the mark is the page's dark colour instead. */
+input[type="radio"]:checked {
+  background: radial-gradient(circle, var(--on-inverse) 0 3.5px, var(--brand) 4px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) input[type="checkbox"]:not(.switch-input):checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+}
+:root[data-theme="dark"] input[type="checkbox"]:not(.switch-input):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}

@@ -629,3 +629,7 @@ change_snapshot_off = "Instantaneele nu mai sunt obligatorii"
 change_min_interval = "Timpul minim între actualizări: {value}"
 change_rollback_images = "Imagini de revenire păstrate: {value}"
 change_snapshots = "Instantanee păstrate: {value}"
+
+[shell]
+connections = "Conexiuni"
+manage = "Administrare"

@@ -626,3 +626,7 @@ change_snapshot_off = "A pillanatképek már nem kötelezők"
 change_min_interval = "Legrövidebb idő két frissítés között: {value}"
 change_rollback_images = "Megőrzött visszaállítási képek: {value}"
 change_snapshots = "Megőrzött pillanatképek: {value}"
+
+[shell]
+connections = "Kapcsolatok"
+manage = "Kezelés"
