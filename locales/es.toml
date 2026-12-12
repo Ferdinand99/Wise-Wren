@@ -629,3 +629,7 @@ change_snapshot_off = "Ya no se exigen instantáneas"
 change_min_interval = "Tiempo mínimo entre actualizaciones: {value}"
 change_rollback_images = "Imágenes de reversión conservadas: {value}"
 change_snapshots = "Instantáneas conservadas: {value}"
+
+[shell]
+connections = "Conexiones"
+manage = "Administrar"

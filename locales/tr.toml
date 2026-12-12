@@ -626,3 +626,7 @@ change_snapshot_off = "Anlık görüntüler artık zorunlu değil"
 change_min_interval = "Güncellemeler arasındaki en kısa süre: {value}"
 change_rollback_images = "Tutulan geri alma imajları: {value}"
 change_snapshots = "Tutulan anlık görüntüler: {value}"
+
+[shell]
+connections = "Bağlantılar"
+manage = "Yönetim"

@@ -1,0 +1,23 @@
+{#-
+  Wren's page parts in the layout of the Hedgerow web vault (static/wren.css):
+      {% import "partials/ww.html" as ww %}
+  A page title with the picture of its side-menu entry (a detail page: of the
+  entry it belongs under, or its own). Actions (the live
+  indicator, buttons) go in the call body, like the kit's `page_header`.
+-#}
+{% macro head(icon_name, title, subtitle = "", back_href = "", back_label = "") -%}
+<header class="page-head">
+  {%- if !back_href.is_empty() %}
+  <a class="page-back" href="{{ back_href }}"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chevron-left"></use></svg>{% if back_label.is_empty() %}{{ tr("common.back") }}{% else %}{{ back_label }}{% endif %}</a>
+  {%- endif %}
+  <div class="page-head-row">
+    <div class="page-head-text">
+      <h1 class="page-title ww-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ icon_name }}"></use></svg><span>{{ title }}</span></h1>
+      {%- if !subtitle.is_empty() %}
+      <p class="page-sub">{{ subtitle }}</p>
+      {%- endif %}
+    </div>
+    <div class="page-actions">{{ caller() }}</div>
+  </div>
+</header>
+{%- endmacro %}

@@ -626,3 +626,7 @@ change_snapshot_off = "اسنپ‌شات دیگر لازم نیست"
 change_min_interval = "کوتاه‌ترین فاصله بین به‌روزرسانی‌ها: {value}"
 change_rollback_images = "ایمیج‌های بازگردانی نگه‌داشته‌شده: {value}"
 change_snapshots = "اسنپ‌شات‌های نگه‌داشته‌شده: {value}"
+
+[shell]
+connections = "اتصال‌ها"
+manage = "مدیریت"

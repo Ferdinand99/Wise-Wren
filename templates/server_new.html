@@ -1,8 +1,9 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call m::page_header(tr("servers.add"), tr("servers.new_sub"), "/servers", tr("servers.title")) %}{% endcall %}
+{% call ww::head("server", tr("servers.add"), tr("servers.new_sub"), "/servers", tr("servers.title")) %}{% endcall %}
 
 <form class="form form-narrow" method="post" action="/servers" data-warn-unsaved>
   <section class="form-section" aria-labelledby="sec-server">

@@ -1,12 +1,9 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-
-{% block head %}
-  <link rel="stylesheet" href="/static/wren.css">
-{% endblock %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call m::page_header(tr("servers.title"), tr("servers.sub")) %}
+{% call ww::head("server", tr("servers.title"), tr("servers.sub")) %}
   {{ m::live() }}
   {%- if can_add && !rows.is_empty() %}{{ m::link_button("/servers/new", tr("servers.add"), "primary", "plus") }}{% endif %}
 {% endcall %}

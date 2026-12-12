@@ -4,7 +4,7 @@ Wise Wren is a Cargo workspace with two crates:
 
 - **`wise-wren`** (the root, binary `wise-wren`): the server, built on
   [vole-kit](https://github.com/Ferdinand99/Vigilant-Vole/blob/main/docs/vole-kit.md), the shared kit in the
-  Vigilant Vole repository (tag `vole-kit-v0.6.0`). The kit brings sign-in, setup, users and roles, API tokens,
+  Vigilant Vole repository (tag `vole-kit-v0.10.0`). The kit brings sign-in, setup, users and roles, API tokens,
   2FA, Security, General settings, the API reference, i18n in 26 languages, the database plumbing, request
   budgets, live updates, the notification providers and the design system. Wren adds servers and their agents,
   targets and version checks, registry credentials, notifications for new versions, the notification channels
@@ -25,7 +25,9 @@ src/
   main.rs             # `wise-wren`: flags/env, logging, server
   lib.rs              # start() (config, database, state) and router()
   product.rs          # KitConfig: names, cookies, token prefixes, CSRF exemptions, nav, settings tabs,
-                      # locales, static files
+                      # locales, static files, the side menu (Shell::Sidebar)
+  shell.rs            # serves the kit's style.css and shell.css followed by Wren's rose and wren.css
+                      # (joined once per run: after a CSS edit, restart the server)
   config.rs           # flags and WW_* environment variables
   server.rs           # listener, the offline watcher, graceful shutdown
   db.rs               # migration set, agent tokens, the servers table, online/offline
@@ -56,14 +58,14 @@ src/
   fetch.rs            # guarded fetch of user-influenced URLs (public addresses only, pinned DNS, redirects
                       # re-checked, size and time caps)
 templates/            # Wren's pages (extend kit/layout.html)
-static/               # favicon, icons, web manifest, wren.css (the wren's rose)
+static/               # favicon, icons, web manifest, wren-brand.css (the wren's rose), wren.css
 migrations/           # Wren's migrations (after the kit's core set)
 locales/              # Wren's strings, 26 languages; glossaries in locales/glossary/
 agent/src/            # config.rs (agent.toml), docker.rs (socket, CLI), discover.rs (inventory), heartbeat.rs,
                       # jobs.rs (job channel, the re-check), run.rs (the run), snapshot.rs, lib.rs (the loops)
 tests/                # wren.rs (in-process app), discovery.rs (targets, checks, notifications against fakes),
                       # agent.rs (the real agent against Wren), runs.rs (approvals, jobs, runs),
-                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode), i18n.rs
+                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode), shell.rs (the side menu), i18n.rs
 Dockerfile            # targets `server` and `agent`
 docker/               # the server's entrypoint (PUID/PGID), the agent's PHP setting
 ```

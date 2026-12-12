@@ -632,3 +632,7 @@ change_snapshot_off = "Snímky už nejsou povinné"
 change_min_interval = "Nejkratší doba mezi aktualizacemi: {value}"
 change_rollback_images = "Počet obrazů pro vrácení: {value}"
 change_snapshots = "Počet snímků: {value}"
+
+[shell]
+connections = "Připojení"
+manage = "Správa"

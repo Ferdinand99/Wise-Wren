@@ -1,13 +1,10 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-
-{% block head %}
-  <link rel="stylesheet" href="/static/wren.css">
-{% endblock %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
 
-{% call m::page_header(tr1("runs.title_short", "id", body.run.id), body.run.kind_label, back_href.as_str(), back_label.as_str()) %}
+{% call ww::head("play", tr1("runs.title_short", "id", body.run.id), body.run.kind_label, back_href.as_str(), back_label.as_str()) %}
   {{ m::live() }}
 {% endcall %}
 

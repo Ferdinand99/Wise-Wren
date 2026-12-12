@@ -76,7 +76,9 @@ async fn setup_then_sign_in() {
     let home = web.get("/").await;
     assert_eq!(home.status, StatusCode::OK);
     assert!(home.body.contains("No servers yet"), "{}", home.body);
-    assert!(home.body.contains("/static/wren.css"));
+    // Wren's own classes ride on the kit's style sheet (src/shell.rs).
+    assert!(home.body.contains("/static/style.css"));
+    assert!(home.body.contains("/static/shell.css"));
     // Signed-in pages end with the product, its version and the release notes.
     let version = env!("CARGO_PKG_VERSION");
     let footer = format!(
@@ -134,9 +136,14 @@ async fn pages_name_wren_not_vole() {
         web.get("/settings").await.header("location"),
         "/settings/general"
     );
-    // The nav: Overview, Servers, Settings.
+    // The side menu: Overview, Servers, and the settings pages (the
+    // top bar's "Settings" entry is not in it).
     let home = web.get("/").await;
-    for href in ["href=\"/\"", "href=\"/servers\"", "href=\"/settings\""] {
+    for href in [
+        "href=\"/\"",
+        "href=\"/servers\"",
+        "href=\"/settings/security\"",
+    ] {
         assert!(home.body.contains(href), "{href}");
     }
 }

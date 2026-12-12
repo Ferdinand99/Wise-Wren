@@ -1,8 +1,10 @@
 /* Wise Wren's own touches on the family design system (style.css is the
-   kit's). The family's purple stays the interactive colour (links, focus,
-   buttons) on every page, the kit's included; the wren's rose (#ff6482,
-   assets/brand) marks Wren's own things. Rose text on a light background
-   fails contrast, so text uses a deep rose there (same tokens as site/). */
+   kit's). The brand tokens (--brand and friends) are the wren's rose on every
+   page, the kit's included (static/wren-brand.css); this file is added to the
+   kit's style.css by src/shell.rs, so every page has it. Rose text on a light
+   background fails contrast, so text uses a deep rose there (same tokens as
+   site/). The pages follow the layout of the Hedgerow web vault: a title with
+   its picture, and lists in one card each. */
 :root {
   --accent: #ff6482;
   --accent-text: light-dark(#b3123a, #ff6482);
@@ -76,4 +78,79 @@
 }
 .fieldset-plain:disabled {
   opacity: 0.85;
+}
+
+/* The layout of the Hedgerow web vault ------------------------------------ */
+
+/* The title, in the size of the kit's own pages too (Security, Users, ...),
+   so every page of the side menu has the same one. Wren's pages put the
+   picture of their side-menu entry in front of it. */
+.has-side .page-title {
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+}
+.ww-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.ww-title .icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--brand);
+}
+.ww-title span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A list in a card. */
+.ww-listcard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.ww-listcard > .list {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Phones: a smaller title. */
+@media (max-width: 720px) {
+  .has-side .page-title {
+    font-size: 1.375rem;
+  }
+}
+
+/* The parts of a flush card that are not its head (a callout, a note, a
+   form): the card's own padding, which a flush card does not have. */
+.card-flush > .card-pad:not(.card-head) {
+  padding: var(--sp-4) var(--sp-5);
+}
+/* The forms under a server's targets: each is a row of its own, its fields
+   at the top and the button level with the first field's input. */
+#targets-card > form.cluster {
+  align-items: flex-start;
+  gap: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+#targets-card > form.cluster .field {
+  flex: 1 1 14rem;
+}
+#targets-card > form.cluster > .btn {
+  margin-block-start: 1.75rem;
+}
+/* Phones: every field takes the row's width, the button gets its own line. */
+@media (max-width: 720px) {
+  #targets-card > form.cluster .field {
+    flex-basis: 100%;
+  }
+  #targets-card > form.cluster > .btn {
+    margin-block-start: 0;
+  }
 }

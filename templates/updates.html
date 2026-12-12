@@ -1,12 +1,9 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-
-{% block head %}
-  <link rel="stylesheet" href="/static/wren.css">
-{% endblock %}
+{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call m::page_header(tr("updates.title"), tr("updates.sub")) %}{% endcall %}
+{% call ww::head("download", tr("updates.title"), tr("updates.sub")) %}{% endcall %}
 
 {%- if rows.is_empty() && held.is_empty() %}
 <div class="empty-card">

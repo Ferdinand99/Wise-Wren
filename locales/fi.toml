@@ -626,3 +626,7 @@ change_snapshot_off = "Tilannevedokset eivät ole enää pakollisia"
 change_min_interval = "Lyhin aika päivitysten välillä: {value}"
 change_rollback_images = "Palautuskuvia säilytetään: {value}"
 change_snapshots = "Tilannevedoksia säilytetään: {value}"
+
+[shell]
+connections = "Yhteydet"
+manage = "Hallinta"

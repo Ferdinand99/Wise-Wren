@@ -623,3 +623,7 @@ change_snapshot_off = "이제 스냅샷이 필요하지 않아요"
 change_min_interval = "업데이트 사이 최소 간격: {value}"
 change_rollback_images = "보관할 롤백 이미지 수: {value}"
 change_snapshots = "보관할 스냅샷 수: {value}"
+
+[shell]
+connections = "연결"
+manage = "관리"

@@ -623,3 +623,7 @@ change_snapshot_off = "不再要求快照"
 change_min_interval = "兩次更新之間的最短時間：{value}"
 change_rollback_images = "保留的復原映像數：{value}"
 change_snapshots = "保留的快照數：{value}"
+
+[shell]
+connections = "連線"
+manage = "管理"
