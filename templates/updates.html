@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("download", tr("updates.title"), tr("updates.sub")) %}{% endcall %}
+{% call m::page_header(tr("updates.title"), tr("updates.sub"), "", "", "download") %}{% endcall %}
 
 {%- if rows.is_empty() && held.is_empty() %}
 <div class="empty-card">

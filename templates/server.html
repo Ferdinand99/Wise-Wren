@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("server", server.name.as_str(), "", "/servers", tr("servers.title")) %}
+{% call m::page_header(server.name.as_str(), "", "/servers", tr("servers.title"), "server") %}
   <span class="pill pill-lg status-{{ server.status_class }}" data-status="{{ server.status }}"><span class="dot" aria-hidden="true"></span>{{ server.status_label }}</span>
   {%- if agent.is_admin %}
   {{ m::delete_button(delete_url.as_str(), delete_question.as_str(), tr("servers.delete_msg")) }}

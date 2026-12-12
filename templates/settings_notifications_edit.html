@@ -1,9 +1,8 @@
 {% extends "kit/settings_layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block settings_content %}
-{% call ww::head("bell", form.name.as_str(), form.label, "/settings/notifications", tr("nav.notifications")) %}
+{% call m::page_header(form.name.as_str(), form.label, "/settings/notifications", tr("nav.notifications"), "bell") %}
   <button type="button" class="btn btn-secondary" hx-post="/settings/notifications/{{ form.id }}/test" hx-include="#channel-form" hx-swap="none">{{ m::icon("send") }}<span>{{ tr("notif.send_test") }}</span></button>
   {{ m::delete_button(delete_url.as_str(), delete_question.as_str(), tr("channels.delete_msg"), "", "", tr("common.delete"), "") }}
 {% endcall %}

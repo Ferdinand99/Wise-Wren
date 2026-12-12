@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("box", target.name.as_str(), target.kind_label, back_href.as_str(), target.server_name.as_str()) %}
+{% call m::page_header(target.name.as_str(), target.kind_label, back_href.as_str(), target.server_name.as_str(), "box") %}
   <span class="pill pill-lg status-{{ target.status_class }}" data-status="{{ target.status }}"><span class="dot" aria-hidden="true"></span>{{ target.status_label }}</span>
   {%- if !target.blocked.is_empty() %} <span class="badge badge-blocked" title="{{ target.blocked }}" data-blocked="1">{{ tr("blocked.badge") }}</span>{% endif %}
   {%- if can_check %}

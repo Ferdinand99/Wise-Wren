@@ -146,7 +146,7 @@ async fn pages_have_a_title_with_a_picture() {
         assert_eq!(page.status, StatusCode::OK, "{path}: {}", page.body);
         assert!(
             page.body.contains(&format!(
-                r##"<h1 class="page-title ww-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{icon}">"##
+                r##"<h1 class="page-title page-title-icon"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{icon}">"##
             )),
             "{path}"
         );

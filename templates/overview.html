@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("dashboard", tr("overview.title"), tr("overview.sub")) %}
+{% call m::page_header(tr("overview.title"), tr("overview.sub"), "", "", "dashboard") %}
   {{ m::live() }}
 {% endcall %}
 
