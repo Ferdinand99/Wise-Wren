@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("server", tr("servers.title"), tr("servers.sub")) %}
+{% call m::page_header(tr("servers.title"), tr("servers.sub"), "", "", "server") %}
   {{ m::live() }}
   {%- if can_add && !rows.is_empty() %}{{ m::link_button("/servers/new", tr("servers.add"), "primary", "plus") }}{% endif %}
 {% endcall %}

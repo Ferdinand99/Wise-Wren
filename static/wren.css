@@ -82,26 +82,9 @@
 
 /* The layout of the Hedgerow web vault ------------------------------------ */
 
-/* The title, in the size of the kit's own pages too (Security, Users, ...),
-   so every page of the side menu has the same one. Wren's pages put the
-   picture of their side-menu entry in front of it. */
-.has-side .page-title {
-  font-size: 1.625rem;
-  letter-spacing: -0.02em;
-}
-.ww-title {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-.ww-title .icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: var(--brand);
-}
-.ww-title span {
-  min-width: 0;
+/* The kit's page title (the `icon` of its page_header macro) with a long name
+   (a server, a target) wraps anywhere instead of pushing the page wide. */
+.page-title-icon > span {
   overflow-wrap: anywhere;
 }
 
@@ -118,13 +101,6 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-}
-
-/* Phones: a smaller title. */
-@media (max-width: 720px) {
-  .has-side .page-title {
-    font-size: 1.375rem;
-  }
 }
 
 /* The parts of a flush card that are not its head (a callout, a note, a

@@ -130,7 +130,7 @@ async fn fake_vv(raw: bool) -> (String, Shared) {
         let skew = s.lock().unwrap().skew;
         if skew != 0 {
             let at = (Timestamp::now() + jiff::SignedDuration::from_secs(skew))
-                .to_zoned(jiff::tz::TimeZone::UTC);
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC);
             let date = jiff::fmt::rfc2822::to_string(&at).unwrap();
             res.headers_mut()
                 .insert(header::DATE, date.parse().unwrap());

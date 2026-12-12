@@ -1,9 +1,8 @@
 {% extends "kit/layout.html" %}
 {% import "kit/macros.html" as m %}
-{% import "partials/ww.html" as ww %}
 
 {% block content %}
-{% call ww::head("code", tr("toml.title"), tr1("toml.sub", "server", server_name), back_href.as_str(), server_name.as_str()) %}{% endcall %}
+{% call m::page_header(tr("toml.title"), tr1("toml.sub", "server", server_name), back_href.as_str(), server_name.as_str(), "code") %}{% endcall %}
 
 <div class="stack">
   {#- A GET form: it only renders the text below; nothing is stored or sent. -#}
