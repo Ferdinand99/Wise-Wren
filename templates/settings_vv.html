@@ -9,7 +9,7 @@
     {%- if !error.is_empty() %}
     {{ m::callout("danger", error) }}
     {%- endif %}
-    {{ m::field_text("url", tr("vv.url"), url, "url", "http://10.0.3.26:3001", tr("vv.url_help"), true) }}
+    {{ m::field_text("url", tr("vv.url"), url, "url", "http://192.168.1.20:3001", tr("vv.url_help"), true) }}
     {{ m::field_text("token", tr("vv.token"), "", "password", placeholder(), tr("vv.token_help"), !has_token, "new-password") }}
   </div>
   <div class="form-actions">

@@ -1621,11 +1621,11 @@ mod tests {
         assert_eq!(ids, vec![1, 2, 3]);
         assert_eq!(expected_minutes(180), 21);
         assert_eq!(
-            normal_url(" http://10.0.3.26:3001/ ").as_deref(),
-            Some("http://10.0.3.26:3001")
+            normal_url(" http://192.168.1.20:3001/ ").as_deref(),
+            Some("http://192.168.1.20:3001")
         );
         assert_eq!(normal_url("ftp://x"), None);
-        assert_eq!(normal_url("http://owner:secret@10.0.3.26:3001"), None);
+        assert_eq!(normal_url("http://owner:secret@192.168.1.20:3001"), None);
     }
 
     #[test]

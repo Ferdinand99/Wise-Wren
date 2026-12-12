@@ -351,7 +351,7 @@ mod tests {
     fn status_follows_token_and_heartbeats() {
         let mut s = Server {
             id: 1,
-            name: "Tower".into(),
+            name: "Homelab".into(),
             has_token: true,
             token_prefix: String::new(),
             created_at: String::new(),

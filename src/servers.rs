@@ -766,6 +766,6 @@ mod tests {
             assert!(name_problem(bad).is_some(), "{bad:?}");
         }
         assert!(name_problem(&"x".repeat(NAME_MAX + 1)).is_some());
-        assert!(name_problem("LANBox").is_none());
+        assert!(name_problem("build-01").is_none());
     }
 }

@@ -92,7 +92,7 @@ devices. A read-only API token is enough for the app. **Send test** on the chann
 device has registered. Like for the other channels, a notification that could not be sent is logged and not sent
 again.
 
-What leaves your server is only a random reference. Wren keeps the text of each notification (“nextcloud on Tower is
+What leaves your server is only a random reference. Wren keeps the text of each notification (“nextcloud on Homelab is
 updated”) for 24 hours and sends the Hedgerow push relay (`pigeon.hedgerow.tools`, or the one in
 `KIT_PUSH_RELAY_URL` / the `push_relay_url` setting if you run your own) a push that carries that reference and the
 app's device handles, nothing else. The relay and Apple therefore never see server names, containers or versions. When

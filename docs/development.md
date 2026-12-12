@@ -124,10 +124,10 @@ The agent connects **out** to Wren, so servers open no ports:
 ```
 POST /api/agent/v1/heartbeat
 Authorization: Bearer wwa_…
-{"agent_version": "0.1.0", "hostname": "Tower", "os": "Unraid OS 7.4 x86_64",
+{"agent_version": "0.1.0", "hostname": "Homelab", "os": "Unraid OS 7.4 x86_64",
  "docker_version": "29.8.2", "docker_error": "", "unraid": true}
 
-200 {"server": {"id": 1, "name": "Tower"}, "interval_seconds": 30}
+200 {"server": {"id": 1, "name": "Homelab"}, "interval_seconds": 30}
 ```
 
 - A heartbeat every 30 seconds. A server is **online** while its last heartbeat is at most 90 seconds old
@@ -151,7 +151,7 @@ The `docker run` line on the server's page, for Unraid:
 #   [updates]
 #   allow = ["*"]
 docker run -d --name wren-agent --restart unless-stopped \
-  -e WW_SERVER_URL=http://10.0.3.26:3003 \
+  -e WW_SERVER_URL=http://192.168.1.20:3003 \
   -e WW_AGENT_TOKEN=wwa_… \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /mnt/user/appdata/wren-agent:/config \
@@ -181,7 +181,7 @@ refuses every update without an allow list). Its place:
 `--config PATH`, else `WW_AGENT_CONFIG`, else `/config/agent.toml`. `wren-agent --check` checks it and exits.
 
 ```toml
-server = "http://10.0.3.26:3003"
+server = "http://192.168.1.20:3003"
 token = "wwa_…"
 # Folders Wren may touch, each mounted at the same path in the agent
 # (on Unraid also Compose Manager's stacks).
@@ -333,7 +333,7 @@ parse (`v1.2` counts as `1.2.0`), otherwise any difference counts as newer.
 
 ### The dev instance on an Unraid test host
 
-LANBox is no longer an Unraid host. The dev instance below was set up while it was one, and it needs an Unraid test host
+build-01 is no longer an Unraid host. The dev instance below was set up while it was one, and it needs an Unraid test host
 (Unraid template containers, `/boot/config`, Compose Manager) with that host's paths.
 
 `wise-wren-dev` (port 3003, host network so it reaches the test registry on `localhost:5056` like the daemon does,
@@ -341,7 +341,7 @@ data in `/mnt/user/appdata/wise-wren-dev`) and `wren-agent-dev`, started with:
 
 ```bash
 docker run -d --name wren-agent-dev --restart unless-stopped --label owner=wise-wren \
-  -e WW_SERVER_URL=http://10.0.3.26:3003 -e WW_AGENT_TOKEN=wwa_… \
+  -e WW_SERVER_URL=http://192.168.1.20:3003 -e WW_AGENT_TOKEN=wwa_… \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /mnt/user/appdata/wren-agent-dev:/config:ro \
   -v /boot/config:/boot/config \
@@ -376,10 +376,10 @@ pushes, waits for the check, approves through the REST API and prints the run. T
 targets is 15 s. The Compose Manager stack `postiz` has its files in
 `/boot/config/plugins/compose.manager/projects/postiz`, which the `/boot/config` mount makes reachable.
 
-### Tower and Fluxer
+### Homelab and Fluxer
 
-When Tower gets its agent, mount the Fluxer folder at the same path (read-only is enough for checks; phase 4's
-updates need it writable) and put this in Tower's `agent.toml` (`/mnt/user/appdata/wren-agent/agent.toml`):
+When Homelab gets its agent, mount the Fluxer folder at the same path (read-only is enough for checks; phase 4's
+updates need it writable) and put this in Homelab's `agent.toml` (`/mnt/user/appdata/wren-agent/agent.toml`):
 
 ```toml
 roots = ["/mnt/cache/appdata/fluxer"]

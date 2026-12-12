@@ -11,7 +11,7 @@ SQLite, built on the shared `vole-kit` crate, in the family's design.
 
 ## 1. What and why
 
-The owner runs Unraid servers: **Tower** (production) and **LANBox** (testing), each with many containers.
+The author runs Unraid servers: **Homelab** (production) and **build-01** (testing), each with many containers.
 Today he checks for updates by hand about once a day in the Unraid web UI and uses Unraid's update button.
 That works for containers created from Unraid templates, but not for everything:
 
@@ -37,7 +37,7 @@ him, and updates. He stops the daily manual check and stops using the Unraid but
 
 **Goals (v1)**
 
-- One central Wren instance that watches **several servers** (Tower and LANBox) through a small agent
+- One central Wren instance that watches **several servers** (Homelab and build-01) through a small agent
   on each.
 - Detect new versions for three kinds of targets:
   1. single containers (including Unraid template containers),
@@ -83,7 +83,7 @@ him, and updates. He stops the daily manual check and stops using the Unraid but
                                    │ agent protocol (outbound   │
                                    │ from agent, token)         │
                         ┌──────────┴─────────┐       ┌──────────┴─────────┐
-                        │ wren-agent (Tower) │       │ wren-agent (LANBox)│
+                        │ agent (Homelab)    │       │ agent (build-01)   │
                         │ Docker socket,     │       │ …                  │
                         │ appdata, scripts   │       │                    │
                         └────────────────────┘       └────────────────────┘
@@ -206,7 +206,7 @@ in the target's history:
 Timeouts for every step; a run never waits forever. A run can be cancelled before step 3.
 Script stacks that handle their own stop, backup and verification skip steps 3–4 (see §4).
 
-**Wren and Vigilant Vole are not updated by Wren** (decided by the owner). Wren runs on **Tower**. Updating
+**Wren and Vigilant Vole are not updated by Wren** (decided by the owner). Wren runs on **Homelab**. Updating
 itself would end the run in progress, and updating VV removes the maintenance and health source mid-run. For
 these Wren only **notifies** about new versions, and the owner updates them by hand. Later, the agent on the same
 host can update the server; a server update and an agent update never run at the same time.
@@ -287,10 +287,10 @@ binaries, a Linux installer, Unraid templates for both server and agent, a GitHu
 
 | # | Phase | Done when |
 |---|---|---|
-| 1 | **Spike on LANBox** (throwaway): recreate an Unraid template container the way Unraid does and keep the Unraid UI in sync; install a throwaway Fluxer on LANBox and run its real `install.sh --update` and `--rollback` from an agent container against the host's Docker (same paths inside and outside the container); btrfs/ZFS snapshot vs copy on the cache pool; registry digest checks against Docker Hub/GHCR within rate limits | each question answered with evidence; the agent's runtime form (container vs host binary, privileges) decided |
-| 2 | Skeleton on vole-kit: auth, users, tokens, settings, i18n, layout, servers and agents (agent protocol, registration, online status), Docker, CI | an agent on LANBox shows as online in the family design |
-| 3 | Discovery and version checks: containers, Unraid templates, Compose stacks, script stacks with version sources; registries; release notes; notifications for new versions | Wren lists everything on LANBox and Tower with correct "update available" |
-| 4 | Update runs: approvals, the run pipeline, snapshots, health checks, rollback, history | an approved update runs, and a deliberately broken one rolls back, on LANBox |
+| 1 | **Spike on build-01** (throwaway): recreate an Unraid template container the way Unraid does and keep the Unraid UI in sync; install a throwaway Fluxer on build-01 and run its real `install.sh --update` and `--rollback` from an agent container against the host's Docker (same paths inside and outside the container); btrfs/ZFS snapshot vs copy on the cache pool; registry digest checks against Docker Hub/GHCR within rate limits | each question answered with evidence; the agent's runtime form (container vs host binary, privileges) decided |
+| 2 | Skeleton on vole-kit: auth, users, tokens, settings, i18n, layout, servers and agents (agent protocol, registration, online status), Docker, CI | an agent on build-01 shows as online in the family design |
+| 3 | Discovery and version checks: containers, Unraid templates, Compose stacks, script stacks with version sources; registries; release notes; notifications for new versions | Wren lists everything on build-01 and Homelab with correct "update available" |
+| 4 | Update runs: approvals, the run pipeline, snapshots, health checks, rollback, history | an approved update runs, and a deliberately broken one rolls back, on build-01 |
 | 5 | Vigilant Vole integration and scheduling (needs the VV release from §6 step 6: real monitor results during maintenance via the API): maintenance windows, planned windows, monitor-based health, auto mode with windows and exclusions | a scheduled update shows as planned maintenance in VV, runs in its window, and a failed update rolls back without showing as down |
 | 6 | API + MCP, hardening, docs, site, templates | **v0.1** |
 
@@ -313,7 +313,7 @@ more before v1.0. *(Designer's call.)*
   0.1–0.2 s for 2 GB with no capability needed; (3) otherwise a plain hard-link-preserving copy
   after a free-space check; ZFS is treated as (3) until tested. `/mnt/user/…` (shfs) cannot reflink,
   so the agent resolves it to `/mnt/cache|<pool>|diskN/…` first (`getfattr -n system.LOCATIONS`).
-  Tower's `appdata` is not a subvolume, so Tower uses reflink copies.
+  Homelab's `appdata` is not a subvolume, so Homelab uses reflink copies.
 - *Settled by the spike:* the agent's runtime form (§3), the Unraid template update method (Unraid's
   `update_container`, verified by Wren afterwards; fallback: an API recreate that drops the old
   image's defaults and writes Unraid's status entry), and the registry check (anonymous index-first

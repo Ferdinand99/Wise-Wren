@@ -24,11 +24,11 @@ fn container(name: &str, image: &str, labels: Value) -> Value {
     })
 }
 
-/// LANBox with two plain containers and a Compose stack whose files the
+/// build-01 with two plain containers and a Compose stack whose files the
 /// agent can't reach, each with a new digest in the registry.
 async fn setup() -> (App, i64, String) {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     send_inventory(&app, &token, &[OLD]).await;
     set_remote(&app, "localhost:5056/ww-test/app:latest", NEW).await;
     set_remote(&app, "localhost:5056/ww-test/other:latest", NEW).await;
@@ -333,11 +333,11 @@ async fn skip_and_snooze_hide_until_newer() {
 #[tokio::test]
 async fn job_for_another_servers_run_is_refused() {
     let (app, _, token) = setup().await;
-    let (_, other) = app.add_server("Tower").await;
+    let (_, other) = app.add_server("Homelab").await;
     let a = target(&app, "ww-test-a").await;
     let mut web = Web::new(&app, "ed", "editor").await;
     approve(&mut web, a.id, &a.available_key).await;
-    // Tower's agent gets nothing of LANBox.
+    // Homelab's agent gets nothing of build-01.
     assert_eq!(poll(&app, &other).await.status, StatusCode::NO_CONTENT);
     let id = run_id_of(&poll(&app, &token).await.json());
     assert_eq!(
@@ -395,7 +395,7 @@ async fn run_results_notify() {
     let mut r = runs::Run {
         id: 4,
         server_id: 1,
-        server_name: "LANBox".into(),
+        server_name: "build-01".into(),
         target_id: Some(1),
         target_kind: "container".into(),
         target_name: "ww-test-a".into(),
@@ -428,7 +428,7 @@ async fn run_results_notify() {
     assert_eq!(got.len(), 3, "a cancelled run says nothing");
     let text: Vec<String> = got.iter().map(Value::to_string).collect();
     assert!(
-        text[0].contains("ww-test-a on LANBox is updated"),
+        text[0].contains("ww-test-a on build-01 is updated"),
         "{}",
         text[0]
     );
@@ -770,7 +770,7 @@ async fn old_agents_and_runs_handed_out_before_the_update() {
         StatusCode::NO_CONTENT
     );
     assert_eq!(run(&app, first).await.status, "running");
-    // An agent started after the run (Tower: restarted mid-run, then
+    // An agent started after the run (Homelab: restarted mid-run, then
     // updated): its first heartbeat closes it.
     heartbeat(
         &app,
@@ -826,7 +826,7 @@ async fn approval_of_the_version_already_running_succeeds_at_once() {
     let (app, _, token) = setup().await;
     approve_both(&app).await;
     // The approved digest arrived meanwhile under another repo digest of the
-    // same image (Tower's arrgresql18 after run 1).
+    // same image (Homelab's arrgresql18 after run 1).
     send_inventory(&app, &token, &[OLD, NEW]).await;
     let res = poll(&app, &token).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);

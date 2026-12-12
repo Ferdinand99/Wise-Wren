@@ -1879,7 +1879,7 @@ mod tests {
         assert!(detail.ends_with("; not running now: db, web"), "{detail}");
     }
 
-    /// Run 48 on Tower: Fluxer's installer failed before it changed
+    /// Run 48 on Homelab: Fluxer's installer failed before it changed
     /// anything, and the rollback stopped the stack.
     #[tokio::test]
     async fn a_script_that_changed_nothing_is_not_rolled_back() {

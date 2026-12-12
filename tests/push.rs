@@ -142,9 +142,9 @@ async fn a_notification_pushes_a_ref_and_the_ref_opens_the_text() {
     assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
 
     // An agent goes offline: one notification, one push.
-    let (server_id, _token) = app.add_server("LANBox").await;
+    let (server_id, _token) = app.add_server("build-01").await;
     let sent = wise_wren::run_notify::broadcast(&app.wren.core, |base| {
-        wise_wren::run_notify::agent_alert(server_id, "LANBox", false, base)
+        wise_wren::run_notify::agent_alert(server_id, "build-01", false, base)
     })
     .await;
     assert_eq!(sent, 1, "the channel counts it as sent");
@@ -170,7 +170,7 @@ async fn a_notification_pushes_a_ref_and_the_ref_opens_the_text() {
     assert!(!reference.is_empty());
     // The relay and Apple get a ref and nothing else of the notification.
     let wire = push.to_string();
-    for secret in ["LANBox", "offline", "wren.test"] {
+    for secret in ["build-01", "offline", "wren.test"] {
         assert!(!wire.contains(secret), "{secret} went to the relay: {wire}");
     }
 
@@ -188,7 +188,7 @@ async fn a_notification_pushes_a_ref_and_the_ref_opens_the_text() {
     let title = text["title"].as_str().unwrap();
     let body = text["body"].as_str().unwrap_or_default();
     assert!(
-        title.contains("LANBox") || body.contains("LANBox"),
+        title.contains("build-01") || body.contains("build-01"),
         "the text names the server: {text}"
     );
     assert!(
