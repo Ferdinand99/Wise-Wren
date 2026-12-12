@@ -4,11 +4,11 @@
 
 {% block settings_content %}
 {%- if editing %}
-{% call ww::head("key", form.host.as_str(), tr("registries.edit_sub"), "/settings/registries", tr("registries.title")) %}
+{% call ww::head("database", form.host.as_str(), tr("registries.edit_sub"), "/settings/registries", tr("registries.title")) %}
   {{ m::delete_button(action.as_str(), delete_question.as_str(), tr("registries.delete_msg"), "", "", tr("common.delete"), "") }}
 {% endcall %}
 {%- else %}
-{% call ww::head("key", tr("registries.title"), tr("registries.sub")) %}{% endcall %}
+{% call ww::head("database", tr("registries.title"), tr("registries.sub")) %}{% endcall %}
 
 {%- if !rows.is_empty() %}
 <div class="card card-flush">

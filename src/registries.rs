@@ -32,7 +32,7 @@ pub const TAB: SettingsTab = SettingsTab {
     id: "registries",
     href: "/settings/registries",
     label: "registries.title",
-    icon: "key",
+    icon: "database",
     access: TabAccess::Admins,
 };
 

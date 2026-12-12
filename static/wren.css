@@ -82,13 +82,17 @@
 
 /* The layout of the Hedgerow web vault ------------------------------------ */
 
-/* The title with the picture of its side-menu entry. */
+/* The title, in the size of the kit's own pages too (Security, Users, ...),
+   so every page of the side menu has the same one. Wren's pages put the
+   picture of their side-menu entry in front of it. */
+.has-side .page-title {
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+}
 .ww-title {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  font-size: 1.625rem;
-  letter-spacing: -0.02em;
 }
 .ww-title .icon {
   flex: none;
@@ -101,7 +105,7 @@
   overflow-wrap: anywhere;
 }
 
-/* A list in a card: the rows light up under the pointer. */
+/* A list in a card. */
 .ww-listcard {
   min-width: 0;
   overflow: hidden;
@@ -116,49 +120,10 @@
   box-shadow: none;
 }
 
-/* The bar above a list: what the page offers, "Add" at the end. */
-.ww-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.ww-bar-end {
-  display: flex;
-  gap: var(--sp-2);
-  margin-inline-start: auto;
-}
-
-/* Tables in a card (registries); a row's buttons side by side. */
-.ww-listcard .table th {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-@media (hover: hover) and (pointer: fine) {
-  .ww-listcard .table tbody tr:hover {
-    background: var(--hover);
-  }
-}
-
-/* Phones: a smaller title, the bar's parts each take a line. */
+/* Phones: a smaller title. */
 @media (max-width: 720px) {
-  .ww-title {
+  .has-side .page-title {
     font-size: 1.375rem;
-  }
-  .ww-bar {
-    padding: var(--sp-3);
-  }
-  .ww-bar-end {
-    flex: 1 1 100%;
-  }
-  .ww-bar-end .btn {
-    flex: 1 1 auto;
   }
 }
 
@@ -168,12 +133,24 @@
   padding: var(--sp-4) var(--sp-5);
 }
 /* The forms under a server's targets: each is a row of its own, its fields
-   level with the button. */
+   at the top and the button level with the first field's input. */
 #targets-card > form.cluster {
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--sp-3) var(--sp-4);
   border-top: 1px solid var(--line);
 }
 #targets-card > form.cluster .field {
   flex: 1 1 14rem;
+}
+#targets-card > form.cluster > .btn {
+  margin-block-start: 1.75rem;
+}
+/* Phones: every field takes the row's width, the button gets its own line. */
+@media (max-width: 720px) {
+  #targets-card > form.cluster .field {
+    flex-basis: 100%;
+  }
+  #targets-card > form.cluster > .btn {
+    margin-block-start: 0;
+  }
 }

@@ -139,7 +139,7 @@ async fn pages_have_a_title_with_a_picture() {
         ("/servers", "server"),
         ("/servers/new", "server"),
         ("/settings/notifications", "bell"),
-        ("/settings/registries", "key"),
+        ("/settings/registries", "database"),
         ("/settings/vigilant-vole", "pulse"),
     ] {
         let page = ada.get(path).await;

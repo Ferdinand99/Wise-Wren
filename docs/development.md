@@ -27,6 +27,7 @@ src/
   product.rs          # KitConfig: names, cookies, token prefixes, CSRF exemptions, nav, settings tabs,
                       # locales, static files, the side menu (Shell::Sidebar)
   shell.rs            # serves the kit's style.css and shell.css followed by Wren's rose and wren.css
+                      # (joined once per run: after a CSS edit, restart the server)
   config.rs           # flags and WW_* environment variables
   server.rs           # listener, the offline watcher, graceful shutdown
   db.rs               # migration set, agent tokens, the servers table, online/offline
