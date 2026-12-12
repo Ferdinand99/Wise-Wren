@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.11.0](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.3...v0.11.0) (2026-12-12)
+
+
+### Features
+
+* **ui:** the Hedgerow side menu and Ferret-style pages ([#76](https://github.com/Ferdinand99/Wise-Wren/issues/76)) ([4440699](https://github.com/Ferdinand99/Wise-Wren/commit/44406991977c4e700b905ebea62c20fb729ecacb))
+
+
+### Bug Fixes
+
+* **deps:** move to vole-kit 0.11 and jiff 1 ([#78](https://github.com/Ferdinand99/Wise-Wren/issues/78)) ([5ee5f5f](https://github.com/Ferdinand99/Wise-Wren/commit/5ee5f5f3fdf9af56f0c111873cf15771cdc7b48d))
+* **deps:** update cookie and url for RUSTSEC-2026-0594 and RUSTSEC-2026-0592 ([#73](https://github.com/Ferdinand99/Wise-Wren/issues/73)) ([3eacfbb](https://github.com/Ferdinand99/Wise-Wren/commit/3eacfbbfef9c9a364a41eb2b04423c6393367712))
+* **deps:** update serde_json and lettre for the RustSec advisories ([#77](https://github.com/Ferdinand99/Wise-Wren/issues/77)) ([a8fabe9](https://github.com/Ferdinand99/Wise-Wren/commit/a8fabe918bb5f9422760ef1672d2439453f1dabb))
+
 ## [0.10.3](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.2...v0.10.3) (2026-11-19)
 
 
