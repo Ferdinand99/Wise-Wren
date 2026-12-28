@@ -199,6 +199,7 @@ pub static SIDEBAR: Sidebar = Sidebar {
             items: &[
                 SidebarItem::Tab(&SettingsTab::SECURITY),
                 SidebarItem::Tab(&SettingsTab::TOKENS),
+                SidebarItem::Tab(&crate::target_tokens::TAB),
             ],
         },
         SidebarSection {
