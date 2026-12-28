@@ -255,6 +255,11 @@ struct Choice {
     label: String,
 }
 
+fn target_label(server: &str, name: &str, kind: &str) -> String {
+    let kind = crate::updates_notify::kind_label(kind);
+    format!("{server} / {name} ({kind})")
+}
+
 /// A token created in this request, shown once.
 struct Created {
     token: String,
@@ -273,13 +278,21 @@ struct Page {
     error: String,
     form_name: String,
     form_target: i64,
+    form_expires: &'static str,
+}
+
+#[derive(Default)]
+struct FormValues {
+    name: String,
+    target: i64,
+    expires: Option<&'static str>,
 }
 
 async fn rows(core: &Core, user: &CurrentUser) -> ApiResult<Vec<Row>> {
     let (all, uid) = (user.is_admin(), user.id);
     core.with_conn(move |c| {
         c.prepare(
-            "SELECT t.id, t.name, t.prefix, u.username, s.name, b.name, t.last_used_at, t.expires_at,
+            "SELECT t.id, t.name, t.prefix, u.username, s.name, b.name, b.kind, t.last_used_at, t.expires_at,
                     (t.expires_at IS NOT NULL AND t.expires_at <= datetime('now')),
                     NOT EXISTS (SELECT 1 FROM targets g WHERE g.server_id = b.server_id
                                   AND g.kind = b.kind AND g.name = b.name)
@@ -291,17 +304,18 @@ async fn rows(core: &Core, user: &CurrentUser) -> ApiResult<Vec<Row>> {
              ORDER BY t.created_at DESC, t.id DESC",
         )?
         .query_map(params![all, uid], |r| {
-            let (server, target): (String, String) = (r.get(4)?, r.get(5)?);
+            let (server, target, kind): (String, String, String) =
+                (r.get(4)?, r.get(5)?, r.get(6)?);
             Ok(Row {
                 id: r.get(0)?,
                 name: r.get(1)?,
                 prefix: r.get(2)?,
                 user: r.get(3)?,
-                target: format!("{server} / {target}"),
-                last_used_at: r.get(6)?,
-                expires_at: r.get(7)?,
-                expired: r.get(8)?,
-                gone: r.get(9)?,
+                target: target_label(&server, &target, &kind),
+                last_used_at: r.get(7)?,
+                expires_at: r.get(8)?,
+                expired: r.get(9)?,
+                gone: r.get(10)?,
             })
         })?
         .collect()
@@ -315,7 +329,7 @@ async fn choices(core: &Core) -> ApiResult<Vec<Choice>> {
             .into_iter()
             .map(|t| Choice {
                 id: t.id,
-                label: format!("{} / {} ({})", t.server_name, t.name, t.kind),
+                label: target_label(&t.server_name, &t.name, &t.kind),
             })
             .collect())
     })
@@ -328,7 +342,7 @@ async fn render(
     jar: SignedCookieJar,
     created: Option<Created>,
     error: String,
-    form: (String, i64),
+    form: FormValues,
 ) -> ApiResult<(SignedCookieJar, Response)> {
     let rows = rows(core, user).await?;
     let choices = choices(core).await?;
@@ -349,8 +363,9 @@ async fn render(
         created,
         base_url,
         error,
-        form_name: form.0,
-        form_target: form.1,
+        form_name: form.name,
+        form_target: form.target,
+        form_expires: form.expires.unwrap_or("90"),
     };
     // The page may hold a secret: keep it out of caches and history snapshots.
     let mut response = HtmlTemplate(page).into_response();
@@ -366,7 +381,15 @@ async fn page(
     jar: SignedCookieJar,
 ) -> ApiResult<impl IntoResponse> {
     user.require_editor()?;
-    render(&core, &user, jar, None, String::new(), (String::new(), 0)).await
+    render(
+        &core,
+        &user,
+        jar,
+        None,
+        String::new(),
+        FormValues::default(),
+    )
+    .await
 }
 
 #[derive(Deserialize)]
@@ -432,7 +455,7 @@ async fn create(
     let expires = EXPIRY_CHOICES
         .iter()
         .find(|(key, _)| *key == form.expires.trim())
-        .map(|(_, days)| *days);
+        .copied();
     // The target's identity, which is what the token is bound to.
     let target = match target_id {
         Some(id) => core.with_conn(move |c| targets::get(c, id)).await?,
@@ -464,14 +487,18 @@ async fn create(
             jar,
             None,
             error.unwrap_or_default(),
-            (form.name, target_id.unwrap_or(0)),
+            FormValues {
+                name: form.name,
+                target: target_id.unwrap_or(0),
+                expires: expires.map(|(key, _)| key),
+            },
         )
         .await?;
         let mut response = response;
         *response.status_mut() = StatusCode::UNPROCESSABLE_ENTITY;
         return Ok((jar, response).into_response());
     };
-    let expires_in = expires.flatten();
+    let expires_in = expires.and_then(|(_, days)| days);
     let token = tokens::generate();
     let (hash, prefix, stored_name) = (
         tokens::hash(&token),
@@ -511,7 +538,7 @@ async fn create(
         jar,
         Some(created),
         String::new(),
-        (String::new(), 0),
+        FormValues::default(),
     )
     .await?;
     Ok((jar, response).into_response())

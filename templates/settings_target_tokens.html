@@ -2,7 +2,7 @@
 {% import "kit/macros.html" as m %}
 
 {% block settings_content %}
-{% call m::page_header(tr("target_tokens.title"), tr("target_tokens.sub")) %}{% endcall %}
+{% call m::page_header(tr("target_tokens.title"), tr("target_tokens.sub"), "", "", "key") %}{% endcall %}
 
 {%- if let Some(c) = created %}
 <section class="section" aria-labelledby="created-title">
@@ -13,7 +13,9 @@
     {{ m::copy_field("created-token", c.token) }}
     <p class="help">{{ tr("tokens.send_bearer") }}</p>
     <p class="help">{{ tr("target_tokens.example") }}</p>
-    <pre class="code"><code>curl -X POST -H "Authorization: Bearer {{ c.token }}" {% if base_url.is_empty() %}http://your-host{% else %}{{ base_url }}{% endif %}/api/v1/targets/{{ c.target_id }}/approve</code></pre>
+    <pre class="code"><code>GET {% if base_url.is_empty() %}http://your-host{% else %}{{ base_url }}{% endif %}/api/v1/targets/{{ c.target_id }}
+POST {% if base_url.is_empty() %}http://your-host{% else %}{{ base_url }}{% endif %}/api/v1/targets/{{ c.target_id }}/approve
+{"version_key": "…"}</code></pre>
   </div>
 </section>
 {%- endif %}
@@ -58,7 +60,7 @@
 </div>
 {%- else %}
 <form class="form form-narrow" method="post" action="/settings/target-tokens">
-  <div class="card">
+  <div class="card form-card">
     {%- if !error.is_empty() %}
     {{ m::callout("danger", error) }}
     {%- endif %}
@@ -76,10 +78,10 @@
     <div class="field">
       <label class="label" for="tt-expires">{{ tr("detail.expires") }}</label>
       <select id="tt-expires" name="expires">
-        <option value="30">{{ tr("tokens.in_30") }}</option>
-        <option value="90" selected>{{ tr("tokens.in_90") }}</option>
-        <option value="365">{{ tr("tokens.in_365") }}</option>
-        <option value="never">{{ tr("common.never") }}</option>
+        <option value="30"{% if form_expires == "30" %} selected{% endif %}>{{ tr("tokens.in_30") }}</option>
+        <option value="90"{% if form_expires == "90" %} selected{% endif %}>{{ tr("tokens.in_90") }}</option>
+        <option value="365"{% if form_expires == "365" %} selected{% endif %}>{{ tr("tokens.in_365") }}</option>
+        <option value="never"{% if form_expires == "never" %} selected{% endif %}>{{ tr("common.never") }}</option>
       </select>
     </div>
     <div class="field">

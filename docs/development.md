@@ -617,7 +617,8 @@ REST v1 covers what the web UI does (design §9); the reference is generated fro
 `/api/v1/openapi.json`), and `tests/api.rs` fails when a served route is missing from it. Roles as on the pages:
 viewers read; editors approve, schedule, skip/snooze/resume, cancel, roll back, Check now and intervals;
 admins add and delete servers and agent tokens, registries, notification channels, the Vigilant Vole connection
-and monitor links, and turn automatic updates on. **Writes need an API token with write access**; a session cookie
+and monitor links, and turn automatic updates on. **Writes need an API token with write access**, except that a
+[target token](updates.md#target-tokens) can approve an update for its own target. A session cookie
 on an `/api/v1` write is refused (those paths skip the CSRF check). Secrets are write-only: an agent token appears
 only in the answer that made it, registry passwords, the VV token and channel secrets never come back (masked or
 `has_password`/`token_saved`). MCP (`/mcp`) has the same reads and the operational actions, filtered by the token

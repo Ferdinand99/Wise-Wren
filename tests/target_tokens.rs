@@ -60,7 +60,7 @@ async fn send_inventory(app: &App, agent: &str, names: &[&str]) {
 
 async fn world() -> World {
     let app = App::new().await;
-    let (_, agent) = app.add_server("LANBox").await;
+    let (_, agent) = app.add_server("build-01").await;
     send_inventory(&app, &agent, &["ww-test-a", "ww-test-b", "ww-test-c"]).await;
     for image in [
         "localhost:5056/ww-test/a:latest",
@@ -571,6 +571,44 @@ async fn a_token_waits_for_its_target_to_come_back() {
 }
 
 #[tokio::test]
+async fn a_target_returning_on_the_first_scan_after_thirty_days_has_no_binding() {
+    let w = world().await;
+    let editor = add_user(&w.app, "ed", "editor").await;
+    target_token(&w.app, editor, w.b, "b").await;
+    send_inventory(&w.app, &w.agent, &["ww-test-a", "ww-test-c"]).await;
+    assert_eq!(
+        w.app.count("SELECT COUNT(*) FROM api_token_targets").await,
+        1
+    );
+    w.app
+        .exec("UPDATE target_memory SET gone_at = datetime('now', '-31 days')".to_string())
+        .await;
+
+    send_inventory(&w.app, &w.agent, &["ww-test-a", "ww-test-b", "ww-test-c"]).await;
+    assert_eq!(
+        w.app.count("SELECT COUNT(*) FROM api_token_targets").await,
+        0
+    );
+}
+
+#[tokio::test]
+async fn a_form_error_keeps_the_chosen_expiry() {
+    let w = world().await;
+    let mut ed = Web::new(&w.app, "ed", "editor").await;
+    let target = w.a.to_string();
+    for days in ["30", "90", "365", "never"] {
+        let page = ed
+            .post(
+                "/settings/target-tokens",
+                &[("name", ""), ("target", &target), ("expires", days)],
+            )
+            .await;
+        assert_eq!(page.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(page.body.contains(&format!(r#"value="{days}" selected"#)));
+    }
+}
+
+#[tokio::test]
 async fn the_target_tokens_page_makes_revokes_and_hides_them() {
     let w = world().await;
     let mut ed = Web::new(&w.app, "ed", "editor").await;
@@ -665,6 +703,7 @@ async fn the_target_tokens_page_makes_revokes_and_hides_them() {
         res.body
             .contains(&format!("/api/v1/targets/{}/approve", w.a))
     );
+    assert!(res.body.contains("version_key"));
     // It is a target token for the picked target, read-only, expiring.
     assert_eq!(
         w.app
@@ -685,7 +724,7 @@ async fn the_target_tokens_page_makes_revokes_and_hides_them() {
 
     // The list shows it to the user who made it (and the admin), not to another editor.
     let page = ed.get("/settings/target-tokens").await;
-    assert!(page.body.contains("Sylo") && page.body.contains("LANBox / ww-test-a"));
+    assert!(page.body.contains("Sylo") && page.body.contains("build-01 / ww-test-a (Container)"));
     let page = other.get("/settings/target-tokens").await;
     assert!(
         !page.body.contains("Sylo"),
@@ -704,7 +743,7 @@ async fn the_target_tokens_page_makes_revokes_and_hides_them() {
             .get("/settings/target-tokens")
             .await
             .body
-            .contains("LANBox / ww-test-a")
+            .contains("build-01 / ww-test-a")
     );
     // The API tokens page lists it with its scope's name.
     let page = ed.get("/settings/tokens").await;
