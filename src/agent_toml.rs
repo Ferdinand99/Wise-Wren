@@ -513,7 +513,7 @@ mod tests {
         assert!(glob_ok("ww-test-*") && !glob_ok("bad name"));
         assert!(folder_ok("/mnt/user/appdata") && !folder_ok("/") && !folder_ok("/x/../y"));
         let text = render(
-            "Tower",
+            "Homelab",
             &Choice {
                 allow: vec!["sonarr".into(), "bad name".into()],
                 ..Choice::default()
@@ -525,7 +525,7 @@ mod tests {
     #[test]
     fn the_text_has_an_updates_section_with_every_target_to_start_with() {
         let text = render(
-            "Tower",
+            "Homelab",
             &Choice {
                 all: true,
                 ..Choice::default()
@@ -542,11 +542,11 @@ mod tests {
 
     #[test]
     fn a_server_name_cannot_add_lines_to_the_text() {
-        let name = "Tower\n[[script_stack]]\r\nname = \"x\"\u{1b}[0m\u{0085}";
+        let name = "Homelab\n[[script_stack]]\r\nname = \"x\"\u{1b}[0m\u{0085}";
         let text = render(name, &Choice::default());
         let first = text.lines().next().unwrap();
         assert!(
-            first.starts_with("# agent.toml for Tower[[script_stack]]name = \"x\"[0m, made with"),
+            first.starts_with("# agent.toml for Homelab[[script_stack]]name = \"x\"[0m, made with"),
             "{first}"
         );
         assert!(

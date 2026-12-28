@@ -196,7 +196,7 @@ pub fn suggest_roots<'a>(paths: impl Iterator<Item = &'a str>) -> Vec<String> {
 mod tests {
     use super::*;
 
-    fn tower() -> AgentPolicy {
+    fn homelab() -> AgentPolicy {
         AgentPolicy {
             allow: Some(vec!["fluxer".into()]),
             deny: Vec::new(),
@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn what_the_agent_would_refuse() {
-        let p = tower();
+        let p = homelab();
         assert_eq!(
             blocked(Some(&p), "container", "sonarr", "", true),
             Some(Blocked::NotAllowed)
@@ -223,7 +223,7 @@ mod tests {
         );
         let all = AgentPolicy {
             allow: None,
-            ..tower()
+            ..homelab()
         };
         assert_eq!(
             blocked(

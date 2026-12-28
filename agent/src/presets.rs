@@ -517,7 +517,7 @@ mod tests {
             "http://fluxer.dev/x",
             "https://fluxer.dev.evil.example/x",
             "https://evilfluxer.app/x",
-            "https://10.0.0.1/x",
+            "https://10.1.2.1/x",
         ] {
             assert!(!redirect_ok(&reqwest::Url::parse(bad).unwrap()), "{bad}");
         }

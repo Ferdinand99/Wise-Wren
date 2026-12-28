@@ -1,4 +1,4 @@
-//! A script stack against a real Docker (run 48 on Tower: Fluxer's installer
+//! A script stack against a real Docker (run 48 on Homelab: Fluxer's installer
 //! failed before it changed anything, and the rollback stopped the stack).
 //! Needs the Docker CLI with Compose and `WW_DOCKER_TESTS=1`; makes and
 //! removes the Compose project `ww-test-ss` only.

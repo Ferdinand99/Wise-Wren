@@ -36,11 +36,11 @@ fn container(name: &str, image: &str, labels: Value, binds: &[&str]) -> Value {
     })
 }
 
-/// Tower after its first night: the agent allows only `fluxer`; sonarr and
+/// Homelab after its first night: the agent allows only `fluxer`; sonarr and
 /// a Compose Manager stack have updates.
-async fn tower(policy: Option<Value>) -> (App, String) {
+async fn homelab(policy: Option<Value>) -> (App, String) {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     let mut inv = json!({
         "containers": [
             container("sonarr", "lscr.io/linuxserver/sonarr:latest", json!({}),
@@ -79,7 +79,7 @@ async fn tower(policy: Option<Value>) -> (App, String) {
     (app, token)
 }
 
-fn tower_policy() -> Value {
+fn homelab_policy() -> Value {
     json!({"allow": ["fluxer"], "deny": [],
            "roots": ["/mnt/cache/appdata", "/mnt/user/appdata"]})
 }
@@ -99,7 +99,7 @@ async fn target(app: &App, name: &'static str) -> targets::Target {
 
 #[tokio::test]
 async fn approvals_the_agent_would_refuse_are_blocked() {
-    let (app, _) = tower(Some(tower_policy())).await;
+    let (app, _) = homelab(Some(homelab_policy())).await;
     let sonarr = target(&app, "sonarr").await;
     assert_eq!(sonarr.blocked, Some(wise_wren::policy::Blocked::NotAllowed));
     // The page shows the badge and no working Approve.
@@ -184,7 +184,7 @@ async fn approvals_the_agent_would_refuse_are_blocked() {
 #[tokio::test]
 async fn a_stack_outside_the_roots_is_blocked_and_old_agents_block_nothing() {
     let all = json!({"allow": null, "deny": [], "roots": ["/mnt/user/appdata"]});
-    let (app, _) = tower(Some(all)).await;
+    let (app, _) = homelab(Some(all)).await;
     assert_eq!(target(&app, "sonarr").await.blocked, None);
     assert_eq!(
         target(&app, "sylo-docs").await.blocked,
@@ -193,7 +193,7 @@ async fn a_stack_outside_the_roots_is_blocked_and_old_agents_block_nothing() {
         ))
     );
     // An agent before 0.4.0 reports no policy: nothing is blocked by it.
-    let (app, _) = tower(None).await;
+    let (app, _) = homelab(None).await;
     assert_eq!(target(&app, "sonarr").await.blocked, None);
     assert_eq!(target(&app, "sylo-docs").await.blocked, None);
 }
@@ -233,7 +233,7 @@ async fn running(app: &App, token: &str) -> i64 {
 
 #[tokio::test]
 async fn coded_results_translate_and_config_refusals_stay_quiet() {
-    let (app, token) = tower(Some(json!({"allow": null, "deny": [], "roots": []}))).await;
+    let (app, token) = homelab(Some(json!({"allow": null, "deny": [], "roots": []}))).await;
     let (url, got) = hooks().await;
     let config = json!({"url": url, "method": "POST"}).to_string();
     app.wren
@@ -345,7 +345,7 @@ async fn coded_results_translate_and_config_refusals_stay_quiet() {
 
 #[tokio::test]
 async fn require_snapshot_goes_into_the_job() {
-    let (app, token) = tower(Some(json!({"allow": null, "deny": [], "roots": []}))).await;
+    let (app, token) = homelab(Some(json!({"allow": null, "deny": [], "roots": []}))).await;
     let t = target(&app, "sonarr").await;
     let mut web = Web::new(&app, "ed", "editor").await;
     web.post(
@@ -373,7 +373,7 @@ async fn require_snapshot_goes_into_the_job() {
 
 #[tokio::test]
 async fn overview_shows_running_then_queued_then_finished() {
-    let (app, _) = tower(None).await;
+    let (app, _) = homelab(None).await;
     app.exec(
         "INSERT INTO runs (id, server_id, target_kind, target_name, status, requested_by)
          VALUES (1, 1, 'container', 'a', 'succeeded', 'x'), (2, 1, 'container', 'b', 'queued', 'x'),
@@ -396,7 +396,7 @@ async fn overview_shows_running_then_queued_then_finished() {
 
 #[tokio::test]
 async fn the_agent_toml_helper_builds_a_config_the_agent_takes() {
-    let (app, _) = tower(Some(tower_policy())).await;
+    let (app, _) = homelab(Some(homelab_policy())).await;
     let server_id = target(&app, "sonarr").await.server_id;
     let mut viewer = Web::new(&app, "vi", "viewer").await;
     let res = viewer

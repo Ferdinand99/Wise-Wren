@@ -29,7 +29,7 @@ and `WW_AGENT_TOKEN`, and keep the paths as they are. Or run the line from Wren'
 #   allow = ["*"]
 # Add -e WW_AGENT_SELF_UPDATE=1 to let Wren update this agent (see Agent self-update below).
 docker run -d --name wren-agent --restart unless-stopped \
-  -e WW_SERVER_URL=http://10.0.3.26:3003 \
+  -e WW_SERVER_URL=http://192.168.1.20:3003 \
   -e WW_AGENT_TOKEN=wwa_… \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /mnt/user/appdata/wren-agent:/config \
@@ -86,7 +86,7 @@ it and says what it allows. The agent refuses to start (exit code 2) and names t
 unknown keys.
 
 ```toml
-server = "http://10.0.3.26:3003"   # or WW_SERVER_URL
+server = "http://192.168.1.20:3003"   # or WW_SERVER_URL
 token = "wwa_…"                    # or WW_AGENT_TOKEN
 
 # Folders Wren may touch: snapshots, Compose files, script stacks. Each one
@@ -173,7 +173,7 @@ includes it (alone, or in the same Compose project) is refused with "Wren never 
 replaces itself only through [Agent self-update](#agent-self-update), which the host's owner has to switch on.
 
 **The server address must be `https://`, except on your own network.** Plain `http://` is accepted only when the
-host is a loopback, private (RFC 1918), link-local or unique-local IPv6 address, a single-label name (`tower`), or
+host is a loopback, private (RFC 1918), link-local or unique-local IPv6 address, a single-label name (`homelab`), or
 a name ending in `.local`, `.lan`, `.home.arpa`, `.internal` or `.ts.net`, or a Tailscale address (100.64.0.0/10). Any other `http://` address is a configuration
 error (the agent won't start; `--check` says why), because the token and every job would travel unencrypted. Put
 Wren behind a reverse proxy with a certificate for agents that reach it from elsewhere. Addresses with a

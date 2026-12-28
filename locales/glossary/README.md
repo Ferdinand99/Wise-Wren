@@ -29,4 +29,4 @@ the glossary and in every string that uses it, in the same pull request.
 | Unraid | Product name. |
 | `agent.toml`, `WW_SETUP_TOKEN`, `WW_PUBLIC_URL`, `docker run` | File, variable and command names, always written as code. |
 
-Other product names (Wren, ntfy, Slack, Linux) and server names such as "Tower" are never translated either.
+Other product names (Wren, ntfy, Slack, Linux) and server names such as "Homelab" are never translated either.

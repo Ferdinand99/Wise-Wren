@@ -36,7 +36,7 @@ fn report(version: Option<i64>, current: Option<Value>) -> Value {
 
 fn beat(settings: Option<Value>) -> Value {
     let mut b = json!({
-        "agent_version": "0.8.0", "hostname": "tower", "os": "Unraid", "docker_version": "29.0",
+        "agent_version": "0.8.0", "hostname": "homelab", "os": "Unraid", "docker_version": "29.0",
         "docker_error": "", "unraid": true, "boot_id": "boot-1", "uptime_seconds": 10,
     });
     if let Some(s) = settings {
@@ -53,7 +53,7 @@ async fn send(app: &App, token: &str, settings: Option<Value>) -> Value {
 
 /// A server whose agent has imported its agent.toml (version 1, running).
 async fn imported(app: &App) -> (i64, String) {
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let reply = send(app, &token, Some(report(None, Some(toml_settings())))).await;
     assert_eq!(reply["settings"]["version"], 1);
     send(app, &token, Some(report(Some(1), Some(toml_settings())))).await;
@@ -87,7 +87,7 @@ fn form<'a>(extra: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
 #[tokio::test]
 async fn an_agent_before_0_8_sends_nothing_and_is_sent_nothing() {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     // The heartbeat of an agent 0.7: no `settings` at all.
     let reply = send(&app, &token, None).await;
     assert!(reply.get("settings").is_none(), "{reply}");
@@ -122,7 +122,7 @@ async fn an_agent_before_0_8_sends_nothing_and_is_sent_nothing() {
 #[tokio::test]
 async fn the_first_report_is_imported_as_version_1_and_offered_back_unchanged() {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let mut imported = toml_settings();
     imported["updates"]["allow"] = json!(["nextcloud", "media-*"]);
     imported["updates"]["deny"] = json!(["media-db*"]);
@@ -376,7 +376,7 @@ async fn changes_that_widen_are_marked_and_told_to_the_channels() {
     assert_eq!(sent.len(), 1, "{sent:?}");
     let text = sent[0].to_string();
     assert!(text.contains("now allow more"), "{text}");
-    assert!(text.contains("owner") && text.contains("LANBox"));
+    assert!(text.contains("owner") && text.contains("build-01"));
     assert!(text.contains("Folder added: /srv"), "{text}");
     assert!(text.contains("Allowed: *"), "{text}");
     assert!(text.contains("Shortest health period: 90 → 10 s"), "{text}");
@@ -607,7 +607,7 @@ async fn a_locked_agent_is_shown_read_only_and_never_sent_settings() {
 #[tokio::test]
 async fn a_report_that_doesnt_parse_or_is_oversized_does_no_harm() {
     let app = App::new().await;
-    let (_, token) = app.add_server("LANBox").await;
+    let (_, token) = app.add_server("build-01").await;
     // Wrong types: the heartbeat still works, the report is ignored.
     let reply = send(&app, &token, Some(json!({"supported": "yes", "mounts": 5}))).await;
     assert!(reply.get("settings").is_none());

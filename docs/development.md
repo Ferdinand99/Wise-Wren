@@ -4,7 +4,7 @@ Wise Wren is a Cargo workspace with two crates:
 
 - **`wise-wren`** (the root, binary `wise-wren`): the server, built on
   [vole-kit](https://github.com/Ferdinand99/Vigilant-Vole/blob/main/docs/vole-kit.md), the shared kit in the
-  Vigilant Vole repository (tag `vole-kit-v0.6.0`). The kit brings sign-in, setup, users and roles, API tokens,
+  Vigilant Vole repository (tag `vole-kit-v0.11.0`). The kit brings sign-in, setup, users and roles, API tokens,
   2FA, Security, General settings, the API reference, i18n in 26 languages, the database plumbing, request
   budgets, live updates, the notification providers and the design system. Wren adds servers and their agents,
   targets and version checks, registry credentials, notifications for new versions, the notification channels
@@ -25,7 +25,9 @@ src/
   main.rs             # `wise-wren`: flags/env, logging, server
   lib.rs              # start() (config, database, state) and router()
   product.rs          # KitConfig: names, cookies, token prefixes, CSRF exemptions, nav, settings tabs,
-                      # locales, static files
+                      # locales, static files, the side menu (Shell::Sidebar)
+  shell.rs            # serves the kit's style.css and shell.css followed by Wren's rose and wren.css
+                      # (joined once per run: after a CSS edit, restart the server)
   config.rs           # flags and WW_* environment variables
   server.rs           # listener, the offline watcher, graceful shutdown
   db.rs               # migration set, agent tokens, the servers table, online/offline
@@ -58,15 +60,15 @@ src/
   fetch.rs            # guarded fetch of user-influenced URLs (public addresses only, pinned DNS, redirects
                       # re-checked, size and time caps)
 templates/            # Wren's pages (extend kit/layout.html)
-static/               # favicon, icons, web manifest, wren.css (the wren's rose)
+static/               # favicon, icons, web manifest, wren-brand.css (the wren's rose), wren.css
 migrations/           # Wren's migrations (after the kit's core set)
 locales/              # Wren's strings, 26 languages; glossaries in locales/glossary/
 agent/src/            # config.rs (agent.toml), docker.rs (socket, CLI), discover.rs (inventory), heartbeat.rs,
                       # jobs.rs (job channel, the re-check), run.rs (the run), snapshot.rs, lib.rs (the loops)
 tests/                # wren.rs (in-process app), discovery.rs (targets, checks, notifications against fakes),
                       # agent.rs (the real agent against Wren), runs.rs (approvals, jobs, runs),
-                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode), i18n.rs,
-                      # target_tokens.rs (the one-target API token)
+                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode),
+                      # shell.rs (the side menu), i18n.rs, target_tokens.rs (the one-target API token)
 Dockerfile            # targets `server` and `agent`
 docker/               # the server's entrypoint (PUID/PGID), the agent's PHP setting
 ```
@@ -125,10 +127,10 @@ The agent connects **out** to Wren, so servers open no ports:
 ```
 POST /api/agent/v1/heartbeat
 Authorization: Bearer wwa_…
-{"agent_version": "0.1.0", "hostname": "Tower", "os": "Unraid OS 7.4 x86_64",
+{"agent_version": "0.1.0", "hostname": "Homelab", "os": "Unraid OS 7.4 x86_64",
  "docker_version": "29.8.2", "docker_error": "", "unraid": true}
 
-200 {"server": {"id": 1, "name": "Tower"}, "interval_seconds": 30}
+200 {"server": {"id": 1, "name": "Homelab"}, "interval_seconds": 30}
 ```
 
 - A heartbeat every 30 seconds. A server is **online** while its last heartbeat is at most 90 seconds old
@@ -152,7 +154,7 @@ The `docker run` line on the server's page, for Unraid:
 #   [updates]
 #   allow = ["*"]
 docker run -d --name wren-agent --restart unless-stopped \
-  -e WW_SERVER_URL=http://10.0.3.26:3003 \
+  -e WW_SERVER_URL=http://192.168.1.20:3003 \
   -e WW_AGENT_TOKEN=wwa_… \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /mnt/user/appdata/wren-agent:/config \
@@ -182,7 +184,7 @@ refuses every update without an allow list). Its place:
 `--config PATH`, else `WW_AGENT_CONFIG`, else `/config/agent.toml`. `wren-agent --check` checks it and exits.
 
 ```toml
-server = "http://10.0.3.26:3003"
+server = "http://192.168.1.20:3003"
 token = "wwa_…"
 # Folders Wren may touch, each mounted at the same path in the agent
 # (on Unraid also Compose Manager's stacks).
@@ -334,7 +336,7 @@ parse (`v1.2` counts as `1.2.0`), otherwise any difference counts as newer.
 
 ### The dev instance on an Unraid test host
 
-LANBox is no longer an Unraid host. The dev instance below was set up while it was one, and it needs an Unraid test host
+build-01 is no longer an Unraid host. The dev instance below was set up while it was one, and it needs an Unraid test host
 (Unraid template containers, `/boot/config`, Compose Manager) with that host's paths.
 
 `wise-wren-dev` (port 3003, host network so it reaches the test registry on `localhost:5056` like the daemon does,
@@ -342,7 +344,7 @@ data in `/mnt/user/appdata/wise-wren-dev`) and `wren-agent-dev`, started with:
 
 ```bash
 docker run -d --name wren-agent-dev --restart unless-stopped --label owner=wise-wren \
-  -e WW_SERVER_URL=http://10.0.3.26:3003 -e WW_AGENT_TOKEN=wwa_… \
+  -e WW_SERVER_URL=http://192.168.1.20:3003 -e WW_AGENT_TOKEN=wwa_… \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v /mnt/user/appdata/wren-agent-dev:/config:ro \
   -v /boot/config:/boot/config \
@@ -377,10 +379,10 @@ pushes, waits for the check, approves through the REST API and prints the run. T
 targets is 15 s. The Compose Manager stack `postiz` has its files in
 `/boot/config/plugins/compose.manager/projects/postiz`, which the `/boot/config` mount makes reachable.
 
-### Tower and Fluxer
+### Homelab and Fluxer
 
-When Tower gets its agent, mount the Fluxer folder at the same path (read-only is enough for checks; phase 4's
-updates need it writable) and put this in Tower's `agent.toml` (`/mnt/user/appdata/wren-agent/agent.toml`):
+When Homelab gets its agent, mount the Fluxer folder at the same path (read-only is enough for checks; phase 4's
+updates need it writable) and put this in Homelab's `agent.toml` (`/mnt/user/appdata/wren-agent/agent.toml`):
 
 ```toml
 roots = ["/mnt/cache/appdata/fluxer"]

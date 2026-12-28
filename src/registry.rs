@@ -708,16 +708,16 @@ mod tests {
         ));
         assert!(creds_may_go_to("https://ghcr.io/token", "ghcr.io"));
         assert!(creds_may_go_to(
-            "http://10.0.3.26:5056/token",
-            "10.0.3.26:5056"
+            "http://192.168.1.20:5056/token",
+            "192.168.1.20:5056"
         ));
         assert!(!creds_may_go_to(
             "http://evil.example/token",
-            "10.0.3.26:5056"
+            "192.168.1.20:5056"
         ));
         assert!(!creds_may_go_to(
-            "http://10.0.3.26:9999/token",
-            "10.0.3.26:5056"
+            "http://192.168.1.20:9999/token",
+            "192.168.1.20:5056"
         ));
         assert!(!creds_may_go_to("ftp://ghcr.io/token", "ghcr.io"));
         assert!(!creds_may_go_to("not a url", "ghcr.io"));
@@ -1009,7 +1009,7 @@ mod tests {
             ("127.0.0.2:5055/a/b", "https"),
             ("127.evil.example/a/b", "https"),
             ("localhost.evil.example/a/b", "https"),
-            ("10.0.0.1/a/b", "https"),
+            ("10.1.2.1/a/b", "https"),
             ("ghcr.io/a/b", "https"),
             ("redis", "https"),
         ] {
@@ -1066,7 +1066,7 @@ mod tests {
         // Another domain, another registry's name, IP addresses, other
         // schemes, user names, plain http for remote registries.
         assert!(!allowed("evil.example/a", "https://169.254.169.254/token"));
-        assert!(!allowed("evil.example/a", "https://tower.lan/token"));
+        assert!(!allowed("evil.example/a", "https://homelab.lan/token"));
         assert!(!allowed("evil.example/a", "http://evil.example/token"));
         assert!(!allowed("evil.example/a", "ftp://evil.example/token"));
         assert!(!allowed("evil.example/a", "https://u:p@evil.example/token"));
@@ -1074,13 +1074,13 @@ mod tests {
         assert!(!allowed("evil.example/a", "file:///etc/passwd"));
         assert!(!allowed("ghcr.io/a/b", "https://lscr.io/token"));
         assert!(!allowed("example.co.uk/a", "https://victim.co.uk/t"));
-        assert!(!allowed("10.0.0.1/a", "https://10.0.0.2/token"));
-        assert!(!allowed("10.0.0.1/a", "http://10.0.0.1/token"));
+        assert!(!allowed("10.1.2.1/a", "https://10.1.2.2/token"));
+        assert!(!allowed("10.1.2.1/a", "http://10.1.2.1/token"));
         // Plain http only for the local machine, and only to itself.
         assert!(allowed("localhost:5055/a", "http://localhost:5055/token"));
         assert!(allowed("127.0.0.1:5055/a", "http://127.0.0.1:5055/token"));
         assert!(!allowed("127.0.0.1:5055/a", "http://127.0.0.1:9/token"));
-        assert!(!allowed("127.0.0.1:5055/a", "http://10.0.0.1/token"));
+        assert!(!allowed("127.0.0.1:5055/a", "http://10.1.2.1/token"));
         assert!(!allowed("127.0.0.1:5055/a", "http://localhost/token"));
     }
 

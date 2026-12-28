@@ -44,7 +44,7 @@ async fn setup_with_hook(url: String) -> (App, i64, String) {
 
 async fn setup_with(hook: Option<String>) -> (App, i64, String) {
     let app = App::new().await;
-    let (id, token) = app.add_server("Tower").await;
+    let (id, token) = app.add_server("Homelab").await;
     *app.wren.agent_release.write().unwrap() = Some(Release {
         version: "0.10.1".into(),
         digest: D.into(),
@@ -740,7 +740,7 @@ async fn an_available_agent_update_is_announced_once() {
     let titles = wait_titles(&got, 1).await;
     assert_eq!(
         titles,
-        ["Agent update available for Tower: 0.10.0 \u{2192} 0.10.1"]
+        ["Agent update available for Homelab: 0.10.0 \u{2192} 0.10.1"]
     );
     assert_eq!(got.lock().unwrap()[0]["event"], "agent_update_available");
     // A newer release is news again.
@@ -753,7 +753,7 @@ async fn an_available_agent_update_is_announced_once() {
     let titles = wait_titles(&got, 2).await;
     assert_eq!(
         titles[1],
-        "Agent update available for Tower: 0.10.0 \u{2192} 0.10.2"
+        "Agent update available for Homelab: 0.10.0 \u{2192} 0.10.2"
     );
     // And that is all there was.
     settle().await;
@@ -796,7 +796,7 @@ async fn nothing_is_announced_for_an_agent_that_cannot_take_the_update() {
     ] {
         let (url, got) = hooks().await;
         let app = App::new().await;
-        let (id, token) = app.add_server("Tower").await;
+        let (id, token) = app.add_server("Homelab").await;
         *app.wren.agent_release.write().unwrap() = Some(Release {
             version: "0.10.1".into(),
             digest: D.into(),
@@ -819,15 +819,19 @@ async fn nothing_is_announced_for_an_agent_that_cannot_take_the_update() {
 #[tokio::test]
 async fn agent_update_results_are_announced() {
     for (outcome, title, line) in [
-        ("succeeded", "The agent on Tower is updated to 0.10.1", None),
+        (
+            "succeeded",
+            "The agent on Homelab is updated to 0.10.1",
+            None,
+        ),
         (
             "rolled_back",
-            "The agent update on Tower was rolled back",
+            "The agent update on Homelab was rolled back",
             None,
         ),
         (
             "rollback_failed",
-            "The agent update on Tower needs you",
+            "The agent update on Homelab needs you",
             Some("docker rm -f wren-agent"),
         ),
     ] {
@@ -1159,5 +1163,5 @@ async fn an_agent_update_run_page_goes_back_to_its_server() {
     let page = web.get(res.header("location")).await.body;
     let link = format!("href=\"/servers/{id}#agent-update\"");
     let at = page.find(&link).unwrap_or_else(|| panic!("{page}"));
-    assert!(page[at..].contains("Tower"), "the server's name: {page}");
+    assert!(page[at..].contains("Homelab"), "the server's name: {page}");
 }

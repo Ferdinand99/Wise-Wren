@@ -298,9 +298,9 @@ mod tests {
 
     #[test]
     fn docker_run_has_the_spike_mounts() {
-        let run = docker_run("http://10.0.3.26:3003", "wwa_abc", true);
+        let run = docker_run("http://192.168.1.20:3003", "wwa_abc", true);
         for part in [
-            "-e WW_SERVER_URL=http://10.0.3.26:3003",
+            "-e WW_SERVER_URL=http://192.168.1.20:3003",
             "-e WW_AGENT_TOKEN=wwa_abc",
             "-v /var/run/docker.sock:/var/run/docker.sock",
             "-v /mnt/user/appdata:/mnt/user/appdata",
@@ -347,11 +347,11 @@ mod tests {
     #[test]
     fn facts_are_trimmed_and_clipped() {
         let beat = Heartbeat {
-            hostname: format!("  LAN\u{7}Box{}  ", "x".repeat(300)),
+            hostname: format!("  build\u{7}-01{}  ", "x".repeat(300)),
             ..Heartbeat::default()
         };
         let facts = beat.facts();
-        assert!(facts.hostname.starts_with("LANBox"));
+        assert!(facts.hostname.starts_with("build-01"));
         assert_eq!(facts.hostname.chars().count(), MAX_FACT_CHARS);
     }
 }

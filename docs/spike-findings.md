@@ -1,6 +1,6 @@
 # Wise Wren phase 1 spike: findings
 
-Spike run on 2026-10-23 on LANBox (Unraid 7.4.0-rc.1, Docker 29.9.2, Compose 5.6.1). Scripts are in the local throwaway repo `wren-spike`.
+Spike run on 2026-10-23 on build-01 (Unraid 7.4.0-rc.1, Docker 29.9.2, Compose 5.6.1). Scripts are in the local throwaway repo `wren-spike`.
 
 **Summary**
 - **Q1 registry digests:** anonymous `HEAD` with an index-first `Accept` list returns the index digest
@@ -13,17 +13,17 @@ Spike run on 2026-10-23 on LANBox (Unraid 7.4.0-rc.1, Docker 29.9.2, Compose 5.6
   a throwaway instance from an agent container, with no domain or open ports. Mounting the stack
   directory at a different path breaks the update (exit 6), so it must be mounted at the same path.
 - **Q4 snapshots:** a reflink copy takes 0.1–0.2 s for 2 GB on xfs and btrfs, needs no capability,
-  and is the default. btrfs snapshots only help for subvolumes (Tower's appdata is not one).
+  and is the default. btrfs snapshots only help for subvolumes (Homelab's appdata is not one).
   `/mnt/user` cannot reflink.
 - **Agent:** a container, not privileged: the socket, the Unraid paths, and the data roots at
   identical paths; `CAP_SYS_ADMIN` only as an opt-in for btrfs subvolume targets.
 
 **Open items for the owner**
-- Look at LANBox's Docker tab once: `wren-spike-whoami` should show its icon, a working WebUI link
-  (`http://10.0.3.26:18080/`) and no "update ready". It was last updated by Unraid's
+- Look at build-01's Docker tab once: `wren-spike-whoami` should show its icon, a working WebUI link
+  (`http://192.168.1.20:18080/`) and no "update ready". It was last updated by Unraid's
   `update_container` run from a container. The spike read the same data through `getAllInfo()`
   (up to date, icon and URL present); a screenshot was not possible. Afterwards remove it with
-  `ssh root@10.0.3.26 sh /mnt/disk1/wren-spike/cleanup.sh`.
+  `ssh root@192.168.1.20 sh /mnt/disk1/wren-spike/cleanup.sh`.
 - Decide whether shipping PHP in the agent image (Method A) is acceptable, or whether the
   `nsenter`-into-host variant (`--privileged --pid=host`, untested) or the Method B fallback should
   be the default.
@@ -69,7 +69,7 @@ the same kind; never compare an index digest with a platform manifest digest.
 | quay.io/prometheus/node-exporter:latest | sha256:1b4e4438faca… | docker manifest.list.v2 | same |
 | lscr.io/linuxserver/syncthing:latest | sha256:92fd6eb29759… | oci.image.index.v1 | same |
 
-`compare.sh` on LANBox (the owner's 8 running containers, read-only, plus 3 spike containers):
+`compare.sh` on build-01 (the owner's 8 running containers, read-only, plus 3 spike containers):
 
 | Container | Image | Local | Remote | Status |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ running image `066167ff39c2` has `RepoDigests ["postgres@sha256:a902560563d3…"
 share was 6 refs → 18 requests (6 probes, 6 tokens, 6 HEADs), and none of them used pull quota
 (`ratelimit-remaining` 100 before and after). Wren can skip the probe for Docker Hub (known realm) and
 reuse one token per repo for its lifetime (`expires_in`), so at most 2 requests per Docker Hub ref.
-Side note: `docker buildx imagetools inspect` runs in the client (this PC), not on LANBox; it needed a
+Side note: `docker buildx imagetools inspect` runs in the client (this PC), not on build-01; it needed a
 temporary `DOCKER_CONFIG` without `credsStore: desktop`.
 
 ## Q2 Unraid template recreate
@@ -131,7 +131,7 @@ uses it for template containers: it pins the old image's labels/env, and it leav
 
 | Run | Image after | Diff vs `before.txt` (besides image digest/ID) | Unraid status entry | Tab (`getAllInfo`) |
 |---|---|---|---|---|
-| A: `update_container` on host, v1.10→v1.11 | v1.11 (`4f90b33d…`) | none: IP, port, env, label, bind path with space, restart, Unraid labels identical; image labels correctly from the new image | `local = remote = 4f90…`, `"true"` | up to date, URL `http://10.0.3.26:18080/`, icon kept, template linked |
+| A: `update_container` on host, v1.10→v1.11 | v1.11 (`4f90b33d…`) | none: IP, port, env, label, bind path with space, restart, Unraid labels identical; image labels correctly from the new image | `local = remote = 4f90…`, `"true"` | up to date, URL `http://192.168.1.20:18080/`, icon kept, template linked |
 | B: `recreate-api.sh` on host, v1.11→v1.10 | v1.10 (`02d8fe03…`) | **image labels still say `version 1.11.0`, `revision 7e57…`** (copied from the old container's `Config.Labels`); everything else identical | **stale**: `local = 4f90…` (v1.11) while `02d8…` runs | "up to date" only because the cached `updated` is reused; the next real check compares `local 4f90…` with the registry and would say "update ready" (wrong) |
 | B in `docker:29-cli`, socket only | v1.11 | same as B | unchanged | same as B |
 | A in `alpine:3.22` + php84, mounts below | v1.10, then v1.11 | none | correct | correct |
@@ -171,8 +171,8 @@ the pull, which Wren does before stopping anything.
 ## Q3 Script stack (Fluxer)
 
 **No stand-in needed.** The fresh install is the real installer (`https://fluxer.dev/install.sh`,
-`sha256sum -c` OK, 2 318 lines). It ran on LANBox **without a public domain, DNS, certificates or
-inbound ports**: `--domain 10.0.3.26` (LANBox's own IP passes `fluxer_valid_domain`, which wants
+`sha256sum -c` OK, 2 318 lines). It ran on build-01 **without a public domain, DNS, certificates or
+inbound ports**: `--domain 192.168.1.20` (build-01's own IP passes `fluxer_valid_domain`, which wants
 `[a-z0-9.-]` with a dot) with `--tls proxy --edge-bind 127.0.0.1:18088` (no Caddy ACME; the edge
 publishes on loopback only). The Compose project name comes from `COMPOSE_PROJECT_NAME`, which the
 installer honours (`fluxer_compose_project`), so the stack is `wren-spike-fluxer` with volumes
@@ -217,7 +217,7 @@ Owner docs: https://docs.fluxer.app/operator/get-started/ (also `/operator/upgra
 
 | Step | Command | Exit | Duration | Result |
 |---|---|---|---|---|
-| 2 fresh install | `--domain 10.0.3.26 --tls proxy --edge-bind 127.0.0.1:18088` | 0 | 83 s (18 images pulled, ~5 GB) | 25 containers, all `healthy` (+ `seaweedfs-init` exited 0); `/_health` probe on `https://10.0.3.26` answered 000 (informational only, expected without TLS) |
+| 2 fresh install | `--domain 192.168.1.20 --tls proxy --edge-bind 127.0.0.1:18088` | 0 | 83 s (18 images pulled, ~5 GB) | 25 containers, all `healthy` (+ `seaweedfs-init` exited 0); `/_health` probe on `https://192.168.1.20` answered 000 (informational only, expected without TLS) |
 | 3 update, same path | `--update` | 0 | 40 s | record `backups/record-…125934Z` with `.env`, stack files, `images` (19 refs), `image-tag`, `fluxer.dump` (custom format), `seaweedfs-data.tgz`; whole stack stopped and started for the copy, then recreated; all healthy |
 | 4 update, **different path** (dir mounted at `/mnt/disk1/wren-spike/work-elsewhere`) | `--update` | **6** | 31 s | see below |
 | 5 rollback, same path | `--rollback` | 0 | 25 s | restored the stack files from the newest record, `up -d`, restarted `edge`; every container's image ID identical to before step 3; `edge` back on the right bind |
@@ -278,7 +278,7 @@ installer to run `alpine:3.22` helper containers.
 
 **Answer:** reflink copies (`cp -a --reflink=always`) are near-instant and use almost no space on
 both xfs and btrfs, need **no privileges** inside a container, and work for plain directories. btrfs
-subvolume snapshots are even faster, but only apply when the target *is* a subvolume. On Tower it is
+subvolume snapshots are even faster, but only apply when the target *is* a subvolume. On Homelab it is
 not (see below), and deleting a snapshot needs `CAP_SYS_ADMIN`. So Wren's default is the reflink copy,
 with subvolume snapshots as an extra for targets that are subvolumes.
 
@@ -288,7 +288,7 @@ in the big file, deletes 100 small files and adds a SQLite row; `verify.sh` then
 `103 bad checksums, sqlite rows FAIL`, and after the restore `verify OK` (checksums, hard link
 still one inode, symlink target, 3 rows).
 
-| Filesystem (LANBox) | Method | Time | Extra space | Restore | Verify after restore |
+| Filesystem (build-01) | Method | Time | Extra space | Restore | Verify after restore |
 |---|---|---|---|---|---|
 | xfs `/mnt/disk1` (`reflink=1`) | `cp -a --reflink=always` | **0.21 s** | +3 MB | rename aside + reflink copy back: 0.21 s | OK |
 | xfs `/mnt/disk1` | `cp -a --reflink=never` (plain) | 1.80 s (warm page cache, NVMe-class disk; cold reads will be slower) | **+2 027 MB** | n/a | n/a |
@@ -311,12 +311,12 @@ The btrfs filesystem held target + snapshot + three reflinked copies of the plai
 `FICLONE` ioctl itself. Without `CAP_SYS_ADMIN`, a snapshot could still be removed if the filesystem
 is mounted with `user_subvol_rm_allowed`; Unraid does not set that.)
 
-**Tower, read-only:** `btrfs subvolume list /mnt/cache` printed **nothing**;
+**Homelab, read-only:** `btrfs subvolume list /mnt/cache` printed **nothing**;
 `btrfs subvolume show /mnt/cache/appdata` → `Not a Btrfs subvolume`; `stat -f /mnt/cache/appdata/fluxer`
 → `btrfs`; inode numbers: `/mnt/cache` 256 (top-level subvolume), `appdata` 259, `appdata/fluxer`
 121065518 (subvolume roots are always inode 256). So **appdata and each app dir are plain directories
 on the pool's top-level subvolume**. A btrfs snapshot there would have to snapshot the whole pool,
-so Wren uses reflink copies on Tower.
+so Wren uses reflink copies on Homelab.
 
 **Chosen method per filesystem, in fallback order** (the agent probes each data path once):
 1. The path is the root of a **btrfs subvolume** (inode 256 + `btrfs subvolume show` OK) and the agent
@@ -333,7 +333,7 @@ so Wren uses reflink copies on Tower.
 with `Operation not supported`, while the same data under `/mnt/disk1/wren-spike/…` reflinks fine. Wren
 must resolve a `/mnt/user/<share>/<rest>` data path to the real location (`/mnt/cache/<share>/<rest>`,
 `/mnt/<pool>/…` or `/mnt/diskN/…`, whichever exists) before snapshotting. Unraid's own `docker_rm` script does this with
-`getfattr -n system.LOCATIONS --absolute-names --only-values /mnt/user/<share>` (on LANBox it printed `disk1`). The agent therefore mounts
+`getfattr -n system.LOCATIONS --absolute-names --only-values /mnt/user/<share>` (on build-01 it printed `disk1`). The agent therefore mounts
 the pool/disk paths, not only `/mnt/user`. A share spread over several disks falls back to a per-disk
 reflink or a plain copy.
 
@@ -348,7 +348,7 @@ no capabilities by default.
 | Check digests, pull, recreate plain containers | Q1, Q2 Method B from `docker:29-cli` with only the socket | mount `/var/run/docker.sock` (root-equivalent, documented, §8) |
 | Unraid template containers stay in sync with the UI | Q2: `update_container` from `alpine:3.22` + php84 worked; Method B leaves the status file stale and pins old image labels | Method A: the image carries `php84` (`curl dom simplexml xml mbstring posix session ctype`, **no `gettext`**, `short_open_tag=On`) and runs the host's own `/usr/local/emhttp/plugins/dynamix.docker.manager/scripts/update_container <name>`; mounts `/usr/local/emhttp` (ro), `/var/local/emhttp` (rw), `/boot/config` (rw), `/var/lib/docker` (rw; only `unraid-update-status.json` + `unraid-autostart` are used); then Wren verifies the result itself. Fallback when PHP fails (host PHP changed, script missing): Method B + clean image defaults + write the status entry |
 | Script stacks (Fluxer) run their own installer against the host daemon | Q3: works from a container; a different mount path breaks binds and backups (exit 6) | **same-path rule**: every allowed root is mounted at the identical path (`-v /mnt/cache/appdata:/mnt/cache/appdata`, `-v /mnt/user/appdata:/mnt/user/appdata`, …); the image carries `sh bash curl openssl docker-cli docker-cli-compose` (Compose ≥ 2.24.4) |
-| Snapshots of data paths | Q4: reflink copies need no capability; btrfs snapshots need `CAP_SYS_ADMIN` only to delete; Tower's appdata is no subvolume; `/mnt/user` (shfs) cannot reflink | reflink copy by default, done on the real pool/disk path (`/mnt/cache/...`, `/mnt/diskN/...`, mounted at the same path); GNU coreutils in the image (or `FICLONE` from Rust). `--cap-add SYS_ADMIN` is an opt-in only for targets that are btrfs subvolumes |
+| Snapshots of data paths | Q4: reflink copies need no capability; btrfs snapshots need `CAP_SYS_ADMIN` only to delete; Homelab's appdata is no subvolume; `/mnt/user` (shfs) cannot reflink | reflink copy by default, done on the real pool/disk path (`/mnt/cache/...`, `/mnt/diskN/...`, mounted at the same path); GNU coreutils in the image (or `FICLONE` from Rust). `--cap-add SYS_ADMIN` is an opt-in only for targets that are btrfs subvolumes |
 | Run as | the socket and preserving file owners in `cp -a` | root inside the container |
 
 Unraid template for the agent (phase 6): `--restart unless-stopped`, the socket, the Unraid mounts
@@ -362,7 +362,7 @@ spike registry was plain HTTP, so Unraid's own check returned `undef`).
 
 ## Cleanup
 
-Done on 2026-10-23 with `cleanup.sh keep-whoami` (copy at `/mnt/disk1/wren-spike/cleanup.sh` on LANBox):
+Done on 2026-10-23 with `cleanup.sh keep-whoami` (copy at `/mnt/disk1/wren-spike/cleanup.sh` on build-01):
 - Removed: `wren-spike-registry` (tmpfs storage), all agent/test containers (`--rm` or removed), the
   Fluxer stack `wren-spike-fluxer` with `down -v` (25 containers, 7 volumes, network), all images the
   spike pulled (`registry:2`, `docker:29-cli`, `traefik/whoami:v1.10/v1.11`, the 18 Fluxer images
@@ -375,10 +375,10 @@ Done on 2026-10-23 with `cleanup.sh keep-whoami` (copy at `/mnt/disk1/wren-spike
   `/var/local/emhttp/plugins/dynamix.docker.manager/images/`, its status entry, and
   `/mnt/disk1/wren-spike/{with space,cleanup.sh}`. Since the registry is gone, Unraid's next update
   check shows that container's update state as "not available", which is expected.
-  Final removal: `ssh root@10.0.3.26 sh /mnt/disk1/wren-spike/cleanup.sh`. It removes the container the
+  Final removal: `ssh root@192.168.1.20 sh /mnt/disk1/wren-spike/cleanup.sh`. It removes the container the
   way the tab's "remove container + image" does (`removeContainer(name, false, 2)` +
   `removeImage(ref)`, which also drops the status entry), then the template, icon, network and
   `/mnt/disk1/wren-spike`.
 - `df -h /mnt/disk1`: before the spike `929G size, 89G used, 840G avail`; at the peak `94G used`;
   after cleanup `89G used, 840G avail`.
-- Nothing on Tower was written; only `btrfs subvolume list/show` and `stat` were run there.
+- Nothing on Homelab was written; only `btrfs subvolume list/show` and `stat` were run there.

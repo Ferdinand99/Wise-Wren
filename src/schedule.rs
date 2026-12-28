@@ -86,7 +86,7 @@ pub fn site_tz_name(c: &Connection) -> rusqlite::Result<String> {
 
 /// Minutes after local midnight at `now` in `tz`.
 pub fn local_minutes(now: Timestamp, tz: &TimeZone) -> u16 {
-    let t = now.to_zoned(tz.clone()).time();
+    let t = now.to_zoned_datetime(tz.clone()).time();
     u16::try_from(t.hour()).unwrap_or(0) * 60 + u16::try_from(t.minute()).unwrap_or(0)
 }
 
@@ -129,7 +129,10 @@ pub fn parse_db_time(raw: &str) -> Option<Timestamp> {
         return Some(t);
     }
     let civil: jiff::civil::DateTime = raw.replacen(' ', "T", 1).parse().ok()?;
-    civil.to_zoned(TimeZone::UTC).ok().map(|z| z.timestamp())
+    civil
+        .to_zoned_datetime(TimeZone::UTC)
+        .ok()
+        .map(|z| z.timestamp())
 }
 
 /// When to run, as a person or a program gave it: RFC 3339 with an offset,
@@ -145,7 +148,10 @@ pub fn parse_at(raw: &str, tz: &TimeZone) -> Option<Timestamp> {
         s.push_str(":00");
     }
     let civil: jiff::civil::DateTime = s.parse().ok()?;
-    civil.to_zoned(tz.clone()).ok().map(|z| z.timestamp())
+    civil
+        .to_zoned_datetime(tz.clone())
+        .ok()
+        .map(|z| z.timestamp())
 }
 
 /// A stored UTC time in the site's time zone, `YYYY-MM-DD HH:MM`.
@@ -153,7 +159,7 @@ pub fn local(raw: &str, tz: &TimeZone) -> String {
     parse_db_time(raw).map_or_else(
         || raw.to_string(),
         |t| {
-            t.to_zoned(tz.clone())
+            t.to_zoned_datetime(tz.clone())
                 .strftime("%Y-%m-%d %H:%M")
                 .to_string()
         },
@@ -335,5 +341,26 @@ mod tests {
             local_minutes(parse_db_time("2026-10-24 01:30:00").unwrap(), &oslo),
             3 * 60 + 30
         );
+    }
+
+    #[test]
+    fn dst_changes_resolve_the_same_way() {
+        let oslo = tz_named("Europe/Oslo");
+        // 02:30 does not exist on 2026-03-29 (clocks go 02:00 to 03:00): the
+        // time before the change is kept, so it is 03:30 local (01:30 UTC).
+        let t = parse_at("2026-03-29T02:30", &oslo).unwrap();
+        assert_eq!(db_time(t), "2026-03-29 01:30:00");
+        assert_eq!(local(&db_time(t), &oslo), "2026-03-29 03:30");
+        // 02:30 happens twice on 2026-10-25: the first one (summer time).
+        let t = parse_at("2026-10-25T02:30", &oslo).unwrap();
+        assert_eq!(db_time(t), "2026-10-25 00:30:00");
+        // The window follows the local clock across the change.
+        let before = parse_db_time("2026-03-29 00:59:00").unwrap();
+        let after = parse_db_time("2026-03-29 01:00:00").unwrap();
+        assert_eq!(local_minutes(before, &oslo), 60 + 59);
+        assert_eq!(local_minutes(after, &oslo), 3 * 60);
+        let (s, e) = (parse_hhmm("03:00").unwrap(), parse_hhmm("05:00").unwrap());
+        assert!(!in_window(local_minutes(before, &oslo), s, e));
+        assert!(in_window(local_minutes(after, &oslo), s, e));
     }
 }

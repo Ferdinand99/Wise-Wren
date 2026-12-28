@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.11.0](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.3...v0.11.0) (2026-12-12)
+
+
+### Features
+
+* **ui:** the Hedgerow side menu and Ferret-style pages ([#76](https://github.com/Ferdinand99/Wise-Wren/issues/76)) ([4440699](https://github.com/Ferdinand99/Wise-Wren/commit/44406991977c4e700b905ebea62c20fb729ecacb))
+
+
+### Bug Fixes
+
+* **deps:** move to vole-kit 0.11 and jiff 1 ([#78](https://github.com/Ferdinand99/Wise-Wren/issues/78)) ([5ee5f5f](https://github.com/Ferdinand99/Wise-Wren/commit/5ee5f5f3fdf9af56f0c111873cf15771cdc7b48d))
+* **deps:** update cookie and url for RUSTSEC-2026-0594 and RUSTSEC-2026-0592 ([#73](https://github.com/Ferdinand99/Wise-Wren/issues/73)) ([3eacfbb](https://github.com/Ferdinand99/Wise-Wren/commit/3eacfbbfef9c9a364a41eb2b04423c6393367712))
+* **deps:** update serde_json and lettre for the RustSec advisories ([#77](https://github.com/Ferdinand99/Wise-Wren/issues/77)) ([a8fabe9](https://github.com/Ferdinand99/Wise-Wren/commit/a8fabe918bb5f9422760ef1672d2439453f1dabb))
+
+## [0.10.3](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.2...v0.10.3) (2026-11-19)
+
+
+### Bug Fixes
+
+* **deps:** bump lettre to 0.11.24 for the SMTP advisories ([#70](https://github.com/Ferdinand99/Wise-Wren/issues/70)) ([dc15c67](https://github.com/Ferdinand99/Wise-Wren/commit/dc15c67dc47fc153acca17fab94e55079c325a12))
+
+## [0.10.2](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.1...v0.10.2) (2026-11-19)
+
+
+### Bug Fixes
+
+* **deps:** bump vole-kit to 0.8.2, rusqlite to 0.41 ([#65](https://github.com/Ferdinand99/Wise-Wren/issues/65)) ([f9d6528](https://github.com/Ferdinand99/Wise-Wren/commit/f9d652897368044ab98f17036663724194f56d23))
+* **vv:** judge linked groups by their child monitors during the health check ([#69](https://github.com/Ferdinand99/Wise-Wren/issues/69)) ([431cd6a](https://github.com/Ferdinand99/Wise-Wren/commit/431cd6a3fb3bfc0c3c9f92e12a6f2d8df6895147))
+
 ## [0.10.1](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.0...v0.10.1) (2026-11-07)
 
 

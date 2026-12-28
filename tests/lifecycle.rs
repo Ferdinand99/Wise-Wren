@@ -78,7 +78,7 @@ async fn set_auto_server(app: &App, server_id: i64) {
 #[tokio::test]
 async fn settings_and_monitor_links_return_with_the_target() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     send_inventory(&app, &token, &["db", "web"], json!({})).await;
     let db = target(&app, "db").await.unwrap();
     app.wren
@@ -134,7 +134,7 @@ async fn settings_and_monitor_links_return_with_the_target() {
 #[tokio::test]
 async fn settings_are_kept_for_thirty_days_and_then_purged() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     send_inventory(&app, &token, &["db", "old"], json!({})).await;
     for name in ["db", "old"] {
         app.exec(format!(
@@ -167,7 +167,7 @@ async fn settings_are_kept_for_thirty_days_and_then_purged() {
 #[tokio::test]
 async fn a_failed_docker_read_forgets_nothing() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     send_inventory(&app, &token, &["db"], json!({})).await;
     send_inventory(&app, &token, &[], json!({"error": "docker is down"})).await;
     assert!(target(&app, "db").await.is_some());
@@ -177,7 +177,7 @@ async fn a_failed_docker_read_forgets_nothing() {
 #[tokio::test]
 async fn new_targets_on_an_auto_server_wait_for_an_admin() {
     let app = App::new().await;
-    let (server_id, token) = app.add_server("Tower").await;
+    let (server_id, token) = app.add_server("Homelab").await;
     send_inventory(&app, &token, &["web"], json!({})).await;
     // An approve server: nothing special about new targets.
     assert_eq!(
@@ -275,7 +275,7 @@ async fn new_targets_on_an_auto_server_wait_for_an_admin() {
 #[tokio::test]
 async fn a_returning_target_does_not_start_over_as_new() {
     let app = App::new().await;
-    let (server_id, token) = app.add_server("Tower").await;
+    let (server_id, token) = app.add_server("Homelab").await;
     set_auto_server(&app, server_id).await;
     send_inventory(&app, &token, &["db"], json!({})).await;
     let db = target(&app, "db").await.unwrap();
@@ -303,7 +303,7 @@ async fn a_returning_target_does_not_start_over_as_new() {
 #[tokio::test]
 async fn saving_a_pending_targets_policy_ends_the_wait_without_turning_auto_on() {
     let app = App::new().await;
-    let (server_id, token) = app.add_server("Tower").await;
+    let (server_id, token) = app.add_server("Homelab").await;
     set_auto_server(&app, server_id).await;
     send_inventory(&app, &token, &["db"], json!({})).await;
     let mut editor = Web::new(&app, "ed", "editor").await;
@@ -324,7 +324,7 @@ async fn saving_a_pending_targets_policy_ends_the_wait_without_turning_auto_on()
 #[tokio::test]
 async fn an_agent_without_an_updates_list_shows_every_target_as_blocked() {
     let app = App::new().await;
-    let (_, token) = app.add_server("Tower").await;
+    let (_, token) = app.add_server("Homelab").await;
     let policy = json!({"allow": [], "deny": [], "roots": ["/mnt/user/appdata"]});
     send_inventory(&app, &token, &["web"], json!({ "policy": policy })).await;
     let web = target(&app, "web").await.unwrap();

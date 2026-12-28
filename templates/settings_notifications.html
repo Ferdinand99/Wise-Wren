@@ -2,7 +2,7 @@
 {% import "kit/macros.html" as m %}
 
 {% block settings_content %}
-{% call m::page_header(tr("nav.notifications"), tr("channels.sub")) %}
+{% call m::page_header(tr("nav.notifications"), tr("channels.sub"), "", "", "bell") %}
   <button type="button" class="btn btn-primary" data-sheet-open="#add-channel" commandfor="add-channel" command="show-modal"
     hx-get="/settings/notifications/providers" hx-target="#channel-sheet-body" hx-swap="outerHTML">{{ m::icon("plus") }}<span>{{ tr("notif.add_channel") }}</span></button>
 {% endcall %}

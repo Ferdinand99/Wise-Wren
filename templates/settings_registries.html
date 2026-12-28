@@ -3,11 +3,11 @@
 
 {% block settings_content %}
 {%- if editing %}
-{% call m::page_header(form.host.as_str(), tr("registries.edit_sub"), "/settings/registries", tr("registries.title")) %}
+{% call m::page_header(form.host.as_str(), tr("registries.edit_sub"), "/settings/registries", tr("registries.title"), "database") %}
   {{ m::delete_button(action.as_str(), delete_question.as_str(), tr("registries.delete_msg"), "", "", tr("common.delete"), "") }}
 {% endcall %}
 {%- else %}
-{% call m::page_header(tr("registries.title"), tr("registries.sub")) %}{% endcall %}
+{% call m::page_header(tr("registries.title"), tr("registries.sub"), "", "", "database") %}{% endcall %}
 
 {%- if !rows.is_empty() %}
 <div class="card card-flush">

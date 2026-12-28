@@ -132,8 +132,8 @@ fn by_name<'a>(rows: &'a [Target], name: &str) -> &'a Target {
         .unwrap_or_else(|| panic!("no {name}"))
 }
 
-/// LANBox with a container per case on the fake registry at `reg`.
-fn lanbox(reg: &str) -> Value {
+/// build-01 with a container per case on the fake registry at `reg`.
+fn build01(reg: &str) -> Value {
     json!({
         "containers": [
             container("same", &format!("{reg}/team/same:1"), &[&format!("{reg}/team/same@sha256:1111111111111111111111111111111111111111111111111111111111111111")], json!({})),
@@ -177,14 +177,14 @@ async fn setup() -> (App, Fake, String, i64, String) {
         .unwrap()
         .insert("team/old".into(), "v3.0.0".into());
     app.wren.github.set_api(&format!("http://{reg}"));
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     (app, fake, reg, id, token)
 }
 
 #[tokio::test]
 async fn inventory_builds_targets() {
     let (app, _fake, reg, id, token) = setup().await;
-    let res = inventory(&app, &token, lanbox(&reg)).await;
+    let res = inventory(&app, &token, build01(&reg)).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     assert_eq!(res.json()["targets"], 7);
     let rows = all(&app).await;
@@ -211,7 +211,7 @@ async fn inventory_builds_targets() {
     assert_eq!(by_name(&rows, "built").status_detail, "local");
 
     // A container that went away goes away; a failed Docker read keeps all.
-    let mut less = lanbox(&reg);
+    let mut less = build01(&reg);
     less["containers"].as_array_mut().unwrap().remove(3);
     inventory(&app, &token, less).await;
     assert!(all(&app).await.iter().all(|t| t.name != "built"));
@@ -236,7 +236,7 @@ async fn inventory_needs_an_agent_token() {
     let admin = common::add_user(&app, "admin", "admin").await;
     let api = api_token(&app, admin, TokenScope::Write).await;
     for token in ["", "wwa_unknown", api.as_str()] {
-        let res = inventory(&app, token, lanbox(&reg)).await;
+        let res = inventory(&app, token, build01(&reg)).await;
         assert_eq!(res.status, StatusCode::UNAUTHORIZED, "{token}");
     }
     assert_eq!(app.count("SELECT COUNT(*) FROM targets").await, 0);
@@ -261,21 +261,21 @@ async fn check_now_sets_the_scan_flag() {
         true
     );
     // While the online agent scans, its targets wait (at most a minute).
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     assert_eq!(
         app.heartbeat(Some(&token), &beat).await.json()["scan"],
         false
     );
     editor.post(&format!("/servers/{id}/check"), &[]).await;
     assert_eq!(checks::run_due(&app.wren).await.targets, 0);
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     assert_eq!(checks::run_due(&app.wren).await.targets, 7);
 }
 
 #[tokio::test]
 async fn check_run_marks_updates() {
     let (app, fake, reg, _id, token) = setup().await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     let report = checks::run_due(&app.wren).await;
     assert_eq!(report.targets, 7);
     // Two references, one HEAD each, shared by every target; none for the
@@ -303,7 +303,7 @@ async fn check_run_marks_updates() {
     assert_eq!(fake.count("HEAD /v2/"), 2);
 
     // The user updated "old": the next inventory says current at once.
-    let mut updated = lanbox(&reg);
+    let mut updated = build01(&reg);
     updated["containers"][1]["repo_digests"] = json!([format!(
         "{reg}/team/old@sha256:2222222222222222222222222222222222222222222222222222222222222222"
     )]);
@@ -314,7 +314,7 @@ async fn check_run_marks_updates() {
 #[tokio::test]
 async fn intervals_decide_what_is_due() {
     let (app, _fake, reg, id, token) = setup().await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     checks::run_due(&app.wren).await;
     app.exec("UPDATE targets SET last_checked_at = datetime('now', '-5 hours')".into())
         .await;
@@ -342,7 +342,7 @@ async fn intervals_decide_what_is_due() {
 #[tokio::test]
 async fn script_stack_versions() {
     let (app, _fake, reg, _id, token) = setup().await;
-    let mut inv = lanbox(&reg);
+    let mut inv = build01(&reg);
     inv["script_stacks"]
         .as_array_mut()
         .unwrap()
@@ -410,14 +410,14 @@ async fn add_webhook(app: &App, reg: &str, name: &str, digest: bool) {
 async fn new_version_notifies_once() {
     let (app, fake, reg, id, token) = setup().await;
     add_webhook(&app, &reg, "one by one", false).await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     let report = checks::run_due(&app.wren).await;
     // old, postiz and the script stack.
     assert_eq!(report.notifications, 3);
     let hooks = fake.hooks.lock().unwrap().clone();
     assert_eq!(hooks.len(), 3);
     let text = hooks.iter().map(Value::to_string).collect::<String>();
-    assert!(text.contains("New version for old on LANBox"), "{text}");
+    assert!(text.contains("New version for old on build-01"), "{text}");
 
     // Checked again: same versions, nothing sent.
     app.wren
@@ -448,7 +448,7 @@ async fn new_version_notifies_once() {
 async fn digest_channel_gets_one_message() {
     let (app, fake, reg, _id, token) = setup().await;
     add_webhook(&app, &reg, "digest", true).await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     assert_eq!(checks::run_due(&app.wren).await.notifications, 1);
     let hooks = fake.hooks.lock().unwrap().clone();
     assert!(hooks[0].to_string().contains("3 new versions"), "{hooks:?}");
@@ -540,7 +540,7 @@ async fn only_admins_manage_registries() {
 #[tokio::test]
 async fn pages_show_targets_and_updates() {
     let (app, _fake, reg, id, token) = setup().await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     checks::run_due(&app.wren).await;
     let mut viewer = Web::new(&app, "viewer", "viewer").await;
     let updates = viewer.get("/updates").await;
@@ -569,7 +569,7 @@ async fn pages_show_targets_and_updates() {
 #[tokio::test]
 async fn api_and_mcp_list_targets() {
     let (app, _fake, reg, id, token) = setup().await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     checks::run_due(&app.wren).await;
     let viewer = common::add_user(&app, "viewer", "viewer").await;
     let api = api_token(&app, viewer, TokenScope::Read).await;
@@ -612,7 +612,7 @@ async fn api_and_mcp_list_targets() {
 #[tokio::test]
 async fn a_run_out_of_time_leaves_the_rest_for_the_next_run() {
     let (app, fake, reg, _id, token) = setup().await;
-    inventory(&app, &token, lanbox(&reg)).await;
+    inventory(&app, &token, build01(&reg)).await;
     let report = checks::run_due_within(&app.wren, std::time::Duration::ZERO).await;
     assert_eq!(report.registry_requests, 0);
     assert_eq!(fake.count("HEAD"), 0);
@@ -636,7 +636,7 @@ async fn a_run_out_of_time_leaves_the_rest_for_the_next_run() {
 #[tokio::test]
 async fn stale_answers_are_pruned_and_bad_references_cost_nothing() {
     let (app, fake, reg, _id, token) = setup().await;
-    let mut inv = lanbox(&reg);
+    let mut inv = build01(&reg);
     let digest = format!("sha256:{}", "a".repeat(64));
     for (name, image) in [
         ("traversal", "evil.example/../x:1".to_string()),
@@ -695,11 +695,11 @@ async fn stale_answers_are_pruned_and_bad_references_cost_nothing() {
 async fn oversized_inventories_are_refused() {
     let (app, _fake, reg, _id, token) = setup().await;
     assert_eq!(
-        inventory(&app, &token, lanbox(&reg)).await.status,
+        inventory(&app, &token, build01(&reg)).await.status,
         StatusCode::OK
     );
     let before = app.count("SELECT COUNT(*) FROM targets").await;
-    let mut inv = lanbox(&reg);
+    let mut inv = build01(&reg);
     inv["containers"].as_array_mut().unwrap().truncate(1);
     inv["containers"][0]["image"] = json!(format!("{reg}/{}", "a".repeat(600)));
     let res = inventory(&app, &token, inv).await;

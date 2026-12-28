@@ -29,7 +29,7 @@ async fn serve(app: &App) -> String {
 #[tokio::test]
 async fn agent_heartbeat_reaches_wren() {
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let url = serve(&app).await;
 
     // One heartbeat by hand: no Docker here, so it says why.
@@ -44,7 +44,7 @@ async fn agent_heartbeat_reaches_wren() {
     let reply = client.send(&beat).await.unwrap();
     assert_eq!(
         (reply.server.id, reply.server.name.as_str()),
-        (id, "LANBox")
+        (id, "build-01")
     );
     assert_eq!(reply.interval_seconds, 30);
     let status = app
@@ -96,7 +96,7 @@ async fn agent_heartbeat_reaches_wren() {
 #[tokio::test]
 async fn agent_inventory_reaches_wren() {
     let app = App::new().await;
-    let (_id, token) = app.add_server("LANBox").await;
+    let (_id, token) = app.add_server("build-01").await;
     let url = serve(&app).await;
     let text = format!(
         "server = \"{url}\"\ntoken = \"{token}\"\ndocker_socket = \"/nonexistent/docker.sock\"\n"
@@ -121,7 +121,7 @@ async fn agent_inventory_reaches_wren() {
 async fn agent_refuses_jobs_outside_its_allowlist() {
     use wise_wren::{registry, runs, targets};
     let app = App::new().await;
-    let (_, token) = app.add_server("LANBox").await;
+    let (_, token) = app.add_server("build-01").await;
     let url = serve(&app).await;
     let inv = serde_json::json!({"containers": [{
         "name": "postiz", "image": "ghcr.io/gitroomhq/postiz-app:latest", "image_id": "sha256:1",
@@ -214,7 +214,7 @@ async fn agent_imports_applies_and_refuses_settings() {
     use wren_agent::managed::{Live, Offered};
 
     let app = App::new().await;
-    let (id, token) = app.add_server("LANBox").await;
+    let (id, token) = app.add_server("build-01").await;
     let url = serve(&app).await;
     let dir = std::env::temp_dir().join(format!("wren-agent-settings-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

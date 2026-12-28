@@ -745,7 +745,7 @@ mod tests {
 
     fn base_with(extra: &str) -> Config {
         let text = format!(
-            "server = \"http://10.0.3.26:3003\"\ntoken = \"{TOKEN}\"\nroots = [\"/mnt/user/appdata\"]\n[updates]\nallow = [\"*\"]\n{extra}"
+            "server = \"http://192.168.1.20:3003\"\ntoken = \"{TOKEN}\"\nroots = [\"/mnt/user/appdata\"]\n[updates]\nallow = [\"*\"]\n{extra}"
         );
         Config::from_parts(Some(&text), no_env).unwrap()
     }
@@ -961,7 +961,7 @@ mod tests {
     fn roots_from_agent_toml_stay_valid_wherever_they_are() {
         // The host's owner chose these locally; Wren keeping them is no widening.
         let text = format!(
-            "server = \"http://10.0.3.26:3003\"\ntoken = \"{TOKEN}\"\nroots = [\"/home/me/apps\", \"/boot/config/special\"]\n[updates]\nallow = [\"*\"]\n"
+            "server = \"http://192.168.1.20:3003\"\ntoken = \"{TOKEN}\"\nroots = [\"/home/me/apps\", \"/boot/config/special\"]\n[updates]\nallow = [\"*\"]\n"
         );
         let base = Config::from_parts(Some(&text), no_env).unwrap();
         let mut s = settings();

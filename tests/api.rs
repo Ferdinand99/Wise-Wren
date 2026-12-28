@@ -27,7 +27,7 @@ async fn token(app: &App, name: &'static str, role: &'static str, scope: TokenSc
 
 /// A server with one container target; the target's id.
 async fn with_target(app: &App) -> (i64, i64, String) {
-    let (server, agent) = app.add_server("LANBox").await;
+    let (server, agent) = app.add_server("build-01").await;
     let inv = json!({"containers": [{"name": "ww-test-a", "image": "localhost:5056/ww-test/app:latest",
         "image_id": "sha256:1", "repo_digests": [], "state": "running", "labels": {}}]});
     let res = call(app, "POST", "/api/agent/v1/inventory", &agent, inv).await;
@@ -50,7 +50,7 @@ async fn api_servers_tokens_and_roles() {
         "POST",
         "/api/v1/servers",
         &editor,
-        json!({"name": "Tower"}),
+        json!({"name": "Homelab"}),
     )
     .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN);
@@ -59,7 +59,7 @@ async fn api_servers_tokens_and_roles() {
         "POST",
         "/api/v1/servers",
         &admin,
-        json!({"name": "Tower"}),
+        json!({"name": "Homelab"}),
     )
     .await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
@@ -75,7 +75,7 @@ async fn api_servers_tokens_and_roles() {
         "POST",
         "/api/v1/servers",
         &admin,
-        json!({"name": "Tower"}),
+        json!({"name": "Homelab"}),
     )
     .await;
     assert_eq!(res.status, StatusCode::BAD_REQUEST, "name taken");
@@ -151,7 +151,7 @@ async fn api_writes_refuse_session_cookies_and_read_tokens() {
         .header(header::ORIGIN, format!("http://{}", common::HOST))
         .header("hx-request", "true")
         .header(header::CONTENT_TYPE, "application/json")
-        .body(Body::from(r#"{"name":"Tower"}"#))
+        .body(Body::from(r#"{"name":"Homelab"}"#))
         .unwrap();
     assert_eq!(web.send(req).await.status, StatusCode::FORBIDDEN);
     let req = Request::post("/api/v1/registries")
@@ -710,7 +710,7 @@ async fn the_push_routes_refuse_cross_site_sessions_and_agent_tokens() {
     assert_eq!(res.status, StatusCode::FORBIDDEN, "{}", res.body);
 
     // An agent token is refused on all three routes.
-    let (_, agent) = app.add_server("Tower").await;
+    let (_, agent) = app.add_server("Homelab").await;
     let res = call(
         &app,
         "POST",
@@ -916,11 +916,11 @@ fn every_route_is_documented() {
     }
 }
 
-/// A server Tower whose 0.10.0 agent reports self-update on, while Wren
+/// A server Homelab whose 0.10.0 agent reports self-update on, while Wren
 /// offers 0.10.1; an admin write token.
 async fn agent_update_ready() -> (App, i64, String) {
     let app = App::new().await;
-    let (id, agent) = app.add_server("Tower").await;
+    let (id, agent) = app.add_server("Homelab").await;
     *app.wren.agent_release.write().unwrap() = Some(wise_wren::agent_update::Release {
         version: "0.10.1".into(),
         digest: format!("sha256:{}", "b".repeat(64)),
@@ -948,7 +948,7 @@ async fn servers_api_carries_agent_update() {
     let one = bearer(&app, "GET", &format!("/api/v1/servers/{id}"), &admin).await;
     assert_eq!(one.status, StatusCode::OK);
     assert_eq!(one.json()["agent_update"]["state"], "available");
-    assert_eq!(one.json()["name"], "Tower");
+    assert_eq!(one.json()["name"], "Homelab");
     assert!(
         !one.body.contains("wwa_") && !one.body.contains("token"),
         "{}",

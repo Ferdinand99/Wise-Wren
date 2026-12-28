@@ -33,6 +33,7 @@ pub mod runs;
 pub mod schedule;
 pub mod server;
 pub mod servers;
+pub mod shell;
 pub mod target_tokens;
 pub mod targets;
 pub mod texts;
@@ -203,6 +204,7 @@ pub fn router(wren: Wren) -> Router {
     let public = Router::new()
         .route("/healthz", get(vole_kit::http::healthz))
         .route("/static/{*path}", get(vole_kit::http::assets::static_asset))
+        .merge(shell::routes())
         .merge(machines)
         .merge(kit_pages::public_router());
     protected
