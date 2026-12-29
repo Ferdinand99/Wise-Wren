@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/Ferdinand99/Wise-Wren/compare/v0.11.0...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* **api:** target tokens that read and approve one target ([#68](https://github.com/Ferdinand99/Wise-Wren/issues/68)) ([f10b095](https://github.com/Ferdinand99/Wise-Wren/commit/f10b095ff861f542e2f7ccf31ece90a4146dcdeb))
+
 ## [0.11.0](https://github.com/Ferdinand99/Wise-Wren/compare/v0.10.3...v0.11.0) (2026-12-12)
 
 
