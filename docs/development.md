@@ -55,6 +55,8 @@ src/
   api.rs              # API reference (DocsSpec), targets, updates, runs, approvals, schedules, modes; MCP tools
   api_settings.rs     # REST for servers and agent tokens, Check now, intervals, registries, VV, monitor links,
                       # notification channels
+  target_tokens.rs    # target tokens: the scope `target:approve`, the guard that holds such a token to its one
+                      # target (deny by default), Settings → Target tokens
   fetch.rs            # guarded fetch of user-influenced URLs (public addresses only, pinned DNS, redirects
                       # re-checked, size and time caps)
 templates/            # Wren's pages (extend kit/layout.html)
@@ -65,7 +67,8 @@ agent/src/            # config.rs (agent.toml), docker.rs (socket, CLI), discove
                       # jobs.rs (job channel, the re-check), run.rs (the run), snapshot.rs, lib.rs (the loops)
 tests/                # wren.rs (in-process app), discovery.rs (targets, checks, notifications against fakes),
                       # agent.rs (the real agent against Wren), runs.rs (approvals, jobs, runs),
-                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode), shell.rs (the side menu), i18n.rs
+                      # vv.rs (VV windows and health against a fake VV, schedules, auto mode),
+                      # shell.rs (the side menu), i18n.rs, target_tokens.rs (the one-target API token)
 Dockerfile            # targets `server` and `agent`
 docker/               # the server's entrypoint (PUID/PGID), the agent's PHP setting
 ```
@@ -614,7 +617,8 @@ REST v1 covers what the web UI does (design §9); the reference is generated fro
 `/api/v1/openapi.json`), and `tests/api.rs` fails when a served route is missing from it. Roles as on the pages:
 viewers read; editors approve, schedule, skip/snooze/resume, cancel, roll back, Check now and intervals;
 admins add and delete servers and agent tokens, registries, notification channels, the Vigilant Vole connection
-and monitor links, and turn automatic updates on. **Writes need an API token with write access**; a session cookie
+and monitor links, and turn automatic updates on. **Writes need an API token with write access**, except that a
+[target token](updates.md#target-tokens) can approve an update for its own target. A session cookie
 on an `/api/v1` write is refused (those paths skip the CSRF check). Secrets are write-only: an agent token appears
 only in the answer that made it, registry passwords, the VV token and channel secrets never come back (masked or
 `has_password`/`token_saved`). MCP (`/mcp`) has the same reads and the operational actions, filtered by the token

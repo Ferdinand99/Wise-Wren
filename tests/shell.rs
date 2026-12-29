@@ -80,6 +80,19 @@ async fn each_role_sees_its_entries_in_order() {
 }
 
 #[tokio::test]
+async fn target_tokens_are_in_the_settings_menu() {
+    let app = App::new().await;
+    for (name, role) in [("mia", "editor"), ("ada", "admin")] {
+        let mut web = Web::new(&app, name, role).await;
+        let page = web.get("/settings/target-tokens").await;
+        assert_eq!(page.status, StatusCode::OK);
+        let nav = side_nav(&page.body);
+        let link = side_link(nav, "/settings/target-tokens").expect("target tokens in the menu");
+        assert!(link.contains(r#"aria-current="page""#));
+    }
+}
+
+#[tokio::test]
 async fn the_current_page_is_marked() {
     let app = App::new().await;
     let (server, _) = app.add_server("alpha").await;
